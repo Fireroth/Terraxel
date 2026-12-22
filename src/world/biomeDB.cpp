@@ -178,7 +178,7 @@ void BiomeDB::init() {
         LOG_ERROR("BiomeDB::init: could not find 'biomes' directory at ", biomesDir.string());
     } else {
         std::vector<fs::path> files;
-        for (auto& entry : fs::directory_iterator(biomesDir)) {
+        for (auto& entry : fs::recursive_directory_iterator(biomesDir)) {
             if (entry.is_regular_file() && entry.path().extension() == ".json")
                 files.push_back(entry.path());
         }

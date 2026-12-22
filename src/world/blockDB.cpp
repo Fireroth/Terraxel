@@ -31,7 +31,7 @@ void BlockDB::init() {
     std::vector<TempEntry> tempEntries;
 
     if (hasBlocksDir) {
-        for (auto &entry : fs::directory_iterator(blocksDir)) {
+        for (auto &entry : fs::recursive_directory_iterator(blocksDir)) {
             if (!entry.is_regular_file() || entry.path().extension() != ".json")
                 continue;
 

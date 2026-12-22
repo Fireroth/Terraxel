@@ -20,7 +20,7 @@ void ModelDB::init() {
         return;
     }
 
-    for (const auto& entry : fs::directory_iterator(modelsDir)) {
+    for (const auto& entry : fs::recursive_directory_iterator(modelsDir)) {
         if (!entry.is_regular_file())
             continue;
         auto path = entry.path();

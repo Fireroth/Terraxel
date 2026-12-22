@@ -31,7 +31,7 @@ void WorldPresetsDB::init() {
     }
 
     std::vector<fs::path> files;
-    for (const auto& entry : fs::directory_iterator(presetsDir)) {
+    for (const auto& entry : fs::recursive_directory_iterator(presetsDir)) {
         if (entry.is_regular_file() && entry.path().extension() == ".json") {
             files.push_back(entry.path());
         }

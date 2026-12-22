@@ -1,0 +1,26 @@
+{
+    "name": "Flat Desert",
+    "id": "flat_desert",
+    "waterBlock": 9,
+    "terrain": {
+        "baseHeight": 10.0,
+        "noises": [],
+        "modifiers": []
+    },
+    "layers": [
+        {
+            "position": "top",
+            "block": 4,
+            "depth": 4
+        },
+        {
+            "block": 3,
+            "position": "fill"
+        }
+    ],
+    "features": {
+        "structures": [],
+        "blocks": [],
+        "ores": []
+    }
+}
