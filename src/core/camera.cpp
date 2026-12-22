@@ -187,7 +187,7 @@ void Camera::updateVelocity(float deltaTime, World* world) {
             if (sprintParticleAccum >= 0.55f) {
                 sprintParticleAccum = 0.0f;
                 if (groundBlockType != 0) {
-                    world->particles.spawn(world, "step", feetPos, {.blockType = groundBlockType, .velocity = glm::vec3(velocity)});
+                    world->particles.spawn(world, "step", feetPos, {groundBlockType, glm::vec3(velocity)});
                 }
             }
         } else {
@@ -201,7 +201,7 @@ void Camera::updateVelocity(float deltaTime, World* world) {
                 if (swimParticleAccum >= 0.45f) {
                     swimParticleAccum = 0.0f;
                     if (liquidBlockType != 0) {
-                        world->particles.spawn(world, "swim", feetPos, {.blockType = liquidBlockType});
+                        world->particles.spawn(world, "swim", feetPos, {liquidBlockType});
                     }
                 }
             }
@@ -245,7 +245,7 @@ void Camera::stepVelocity(float deltaTime, World* world) {
     inLiquid = world ? isInLiquid(world, liquidDrag, &liquidBlockType) : false;
     if (world && !wasInLiquid && inLiquid && velocity.y < -2.0 && liquidBlockType != 0) {
         glm::dvec3 splashPos(position.x, position.y - currentEyeHeight + 0.3, position.z);
-        world->particles.spawn(world, "splash", splashPos, {.blockType = liquidBlockType});
+        world->particles.spawn(world, "splash", splashPos, {liquidBlockType});
     }
 
     // Smooth interpolation
@@ -402,7 +402,7 @@ void Camera::stepVelocity(float deltaTime, World* world) {
         }
         if (!wasGrounded && grounded && preImpactVelY < -9.0 && groundBlockType != 0) {
             glm::dvec3 landingFeetPos(proposedPos.x, proposedPos.y - currentEyeHeight, proposedPos.z);
-            world->particles.spawn(world, "landing", landingFeetPos, {.blockType = groundBlockType});
+            world->particles.spawn(world, "landing", landingFeetPos, {groundBlockType});
         }
     } else {
         proposedPos += horizMove;
