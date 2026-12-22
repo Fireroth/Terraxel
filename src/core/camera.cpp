@@ -1,4 +1,5 @@
 #include <glm/gtc/matrix_transform.hpp>
+#include <algorithm>
 #include "camera.hpp"
 #include "../world/world.hpp"
 #include "../world/chunk.hpp"
@@ -35,7 +36,16 @@ void Camera::processKeyboard(const char *direction, float deltaTime, float speed
     else if (direction[0] == 'D')  // DOWN
         accel -= worldUp * acceleration;
 
-    applyAcceleration(accel, deltaTime, ignoreAirControl);
+    frameInputMax = std::max(frameInputMax, acceleration);
+    frameInputRaw += accel;
+    glm::vec3 target = frameInputRaw;
+    float len = glm::length(target);
+    if (len > frameInputMax && len > 0.0f)
+        target *= frameInputMax / len;
+    glm::vec3 delta = target - frameInputApplied;
+    frameInputApplied = target;
+
+    applyAcceleration(delta, deltaTime, ignoreAirControl);
 }
 
 void Camera::processMouseMovement(float xOffset, float yOffset) {
@@ -126,7 +136,8 @@ static void forEachBlockInAABB(World* world, const glm::dvec3& aabbMin, const gl
     }
 }
 
-bool Camera::isInLiquid(World* world, float& outDrag) const {
+bool Camera::isInLiquid(World* world, float& outDrag, uint16_t* outBlockType) const {
+    if (outBlockType) *outBlockType = 0;
     if (!world) return false;
     double feetY = position.y - currentEyeHeight;
     double shrinkRadius = playerRadius * 0.8;
@@ -140,6 +151,9 @@ bool Camera::isInLiquid(World* world, float& outDrag) const {
         if (type == 0) return true;
         const BlockDB::BlockInfo* info = BlockDB::getBlockInfo(type);
         if (info && info->liquid) {
+            if (outBlockType && (!foundLiquid || info->drag > maxDrag)) {
+                *outBlockType = type;
+            }
             foundLiquid = true;
             if (info->drag > maxDrag) {
                 maxDrag = info->drag;
@@ -165,6 +179,35 @@ void Camera::updateVelocity(float deltaTime, World* world) {
         stepVelocity(subDelta, world);
     }
 
+    if (world) {
+        glm::dvec3 feetPos(position.x, position.y - currentEyeHeight, position.z);
+        double horizSpeed = std::sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+        if (grounded && !inLiquid && horizSpeed > 5.0) {
+            sprintParticleAccum += static_cast<float>(horizSpeed) * deltaTime;
+            if (sprintParticleAccum >= 0.55f) {
+                sprintParticleAccum = 0.0f;
+                if (groundBlockType != 0) {
+                    world->particles.spawn(world, "step", feetPos, {.blockType = groundBlockType, .velocity = glm::vec3(velocity)});
+                }
+            }
+        } else {
+            sprintParticleAccum = 0.25f;
+        }
+
+        if (inLiquid) {
+            double speed = glm::length(velocity);
+            if (speed > 1.8) {
+                swimParticleAccum += static_cast<float>(speed) * deltaTime;
+                if (swimParticleAccum >= 0.45f) {
+                    swimParticleAccum = 0.0f;
+                    if (liquidBlockType != 0) {
+                        world->particles.spawn(world, "swim", feetPos, {.blockType = liquidBlockType});
+                    }
+                }
+            }
+        }
+    }
+
     // Smoothly decay the camera step view offset
     if (std::abs(stepViewOffset) > 0.0001) {
         stepViewOffset *= std::exp(-stepViewOffsetSpeed * static_cast<double>(deltaTime));
@@ -173,10 +216,18 @@ void Camera::updateVelocity(float deltaTime, World* world) {
         }
     }
 
+    frameInputRaw = glm::vec3(0.0f);
+    frameInputApplied = glm::vec3(0.0f);
+    frameInputMax = 0.0f;
+
     checkVoid();
 }
 
 void Camera::stepVelocity(float deltaTime, World* world) {
+    bool wasGrounded = grounded;
+    bool wasInLiquid = inLiquid;
+    double preImpactVelY = velocity.y;
+
     if (jumpBuffered) {
         jumpBufferTimer -= deltaTime;
         if (jumpBufferTimer <= 0.0f) {
@@ -191,7 +242,11 @@ void Camera::stepVelocity(float deltaTime, World* world) {
         coyoteTimer = coyoteTime;
     }
 
-    inLiquid = world ? isInLiquid(world, liquidDrag) : false;
+    inLiquid = world ? isInLiquid(world, liquidDrag, &liquidBlockType) : false;
+    if (world && !wasInLiquid && inLiquid && velocity.y < -2.0 && liquidBlockType != 0) {
+        glm::dvec3 splashPos(position.x, position.y - currentEyeHeight + 0.3, position.z);
+        world->particles.spawn(world, "splash", splashPos, {.blockType = liquidBlockType});
+    }
 
     // Smooth interpolation
     float targetEye = isSneaking ? sneakEyeHeight : eyeHeight;
@@ -225,7 +280,7 @@ void Camera::stepVelocity(float deltaTime, World* world) {
         return ModelDB::getCollisionBoxes(info->modelName, boxes);
     };
 
-    auto collidesWithTop = [&](const glm::dvec3& aabbMin, const glm::dvec3& aabbMax, World* world, double& outBlockTop) -> bool {
+    auto collidesWithTop = [&](const glm::dvec3& aabbMin, const glm::dvec3& aabbMax, World* world, double& outBlockTop, uint16_t* outBlockType = nullptr) -> bool {
         bool collided = false;
         forEachBlockInAABB(world, aabbMin, aabbMax, [&](int blockX, int blockY, int blockZ, uint16_t type) {
             if (!isBlockSolid(type)) return true;
@@ -239,6 +294,7 @@ void Camera::stepVelocity(float deltaTime, World* world) {
 
                 if (aabbOverlapStrict(aabbMin, aabbMax, bmin, bmax)) {
                     outBlockTop = bmax.y;
+                    if (outBlockType) *outBlockType = type;
                     collided = true;
                     return false; // Stop checking
                 }
@@ -329,17 +385,24 @@ void Camera::stepVelocity(float deltaTime, World* world) {
         glm::dvec3 aabbMax(proposedPos.x + playerRadius, feetY + currentPlayerHeight, proposedPos.z + playerRadius);
 
         grounded = false;
+        groundBlockType = 0;
         double blockTop;
-        if (collidesWithTop(aabbMin, aabbMax, world, blockTop)) {
+        uint16_t hitBlock = 0;
+        if (collidesWithTop(aabbMin, aabbMax, world, blockTop, &hitBlock)) {
             if (feetY <= blockTop + 0.01 + COLLISION_EPS &&
                 feetY >= blockTop - stepHeight - COLLISION_EPS) {
                 proposedPos.y = blockTop + currentEyeHeight + COLLISION_EPS;
                 velocity.y = 0.0;
                 grounded = true;
+                groundBlockType = hitBlock;
             } else {
                 proposedPos.y = position.y;
                 velocity.y = 0.0;
             }
+        }
+        if (!wasGrounded && grounded && preImpactVelY < -9.0 && groundBlockType != 0) {
+            glm::dvec3 landingFeetPos(proposedPos.x, proposedPos.y - currentEyeHeight, proposedPos.z);
+            world->particles.spawn(world, "landing", landingFeetPos, {.blockType = groundBlockType});
         }
     } else {
         proposedPos += horizMove;
@@ -466,6 +529,10 @@ void Camera::updateVelocityFlight(float deltaTime) {
     if (glm::length(velocity) < 0.01)
         velocity = glm::dvec3(0.0);
 
+    frameInputRaw = glm::vec3(0.0f);
+    frameInputApplied = glm::vec3(0.0f);
+    frameInputMax = 0.0f;
+
     checkVoid();
 }
 
@@ -549,4 +616,3 @@ uint16_t Camera::getEyeBlock(class World* world) const {
 
     return chunk->blocks[localX][blockY][localZ].type;
 }
-

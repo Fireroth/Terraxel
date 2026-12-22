@@ -30,7 +30,8 @@ static std::map<std::string, std::string> defaultOptions = {
     {"vignette", "1"},
     {"clouds", "2"},
     {"cloud_render_distance", "64"},
-    {"brightness", "0.1"}
+    {"brightness", "0.1"},
+    {"particles", "3"}
 };
 
 void loadOptionsFromFile(const std::string& filename) {

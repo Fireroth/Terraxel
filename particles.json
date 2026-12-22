@@ -1,0 +1,318 @@
+{
+    "settings": {
+        "maxDistance": 64.0,
+        "ambient": {
+            "samplesPerSecond": 28000,
+            "maxSamples": 950,
+            "softCap": 8192,
+            "nearRadius": 12.0,
+            "farRadius": [12.0, 24.0],
+            "nearChance": 0.7,
+            "verticalRange": 12
+        }
+    },
+
+    "particles": {
+        "block_break": {
+            "texture": "block",
+            "subUV": 0.2,
+            "size": [0.10, 0.16],
+            "endSizeScale": 0.75,
+            "lifetime": [0.38, 0.88],
+            "shape": "block",
+            "outwardSpeed": [1.2, 2.8],
+            "velocity": [[-0.9, 0.9], [1.6, 4.2], [-0.9, 0.9]],
+            "gravity": -24.0,
+            "drag": 1.6,
+            "bounce": 0.35,
+            "friction": 15.0,
+            "collides": true,
+            "quality": {
+                "1": {"count": 11},
+                "2": {"count": 30},
+                "3": {"count": 60}
+            }
+        },
+        "block_break_small": {
+            "texture": "block",
+            "subUV": 0.2,
+            "size": [0.10, 0.16],
+            "endSizeScale": 0.75,
+            "lifetime": [0.38, 0.88],
+            "shape": "block",
+            "outwardSpeed": [1.2, 2.8],
+            "velocity": [[-0.9, 0.9], [1.6, 4.2], [-0.9, 0.9]],
+            "gravity": -24.0,
+            "drag": 1.6,
+            "bounce": 0.35,
+            "friction": 15.0,
+            "collides": true,
+            "quality": {
+                "1": {"count": 5},
+                "2": {"count": 10},
+                "3": {"count": 20}
+            }
+        },
+        "footstep": {
+            "texture": "block",
+            "face": "up",
+            "subUV": 0.2,
+            "size": [0.08, 0.13],
+            "endSizeScale": 0.65,
+            "lifetime": [0.45, 0.85],
+            "count": 2,
+            "offset": [0.0, 0.055, 0.0],
+            "spread": [0.22, 0.025, 0.22],
+            "velocity": [[-0.85, 0.85], [1.4, 2.5], [-0.85, 0.85]],
+            "inheritVelocity": -0.15,
+            "gravity": -22.0,
+            "drag": 2.0,
+            "bounce": 0.20,
+            "collides": true,
+            "quality": {
+                "1": {"count": 1}
+            }
+        },
+        "landing": {
+            "texture": "block",
+            "face": "up",
+            "subUV": 0.2,
+            "size": [0.09, 0.14],
+            "endSizeScale": 0.60,
+            "lifetime": [0.35, 0.85],
+            "count": [15, 25],
+            "offset": [0.0, 0.05, 0.0],
+            "outwardSpeed": [2.2, 3.8],
+            "velocity": [0, [1.2, 3.0], 0],
+            "gravity": -24.0,
+            "drag": 2.5,
+            "bounce": 0.25,
+            "collides": true
+        },
+
+        "torch_flame": {
+            "texture": [0, 15],
+            "color": [1.0, 0.80, 0.45, 1.0],
+            "endColor": [1.0, 0.35, 0.15, 0.15],
+            "size": [0.34, 0.42],
+            "endSizeScale": 0.45,
+            "lifetime": [0.35, 0.62],
+            "offset": [0.0, 0.2, 0.0],
+            "spread": [0.02, 0.01, 0.02],
+            "velocity": [[-0.08, 0.08], [0.18, 0.42], [-0.08, 0.08]],
+            "gravity": 0.0,
+            "drag": 2.0,
+            "emissive": true,
+            "quality": {
+                "1": {"chance": 0.25},
+                "2": {"chance": 0.65},
+                "3": {"chance": 1.0}
+            }
+        },
+        "torch_smoke": {
+            "texture": [1, 15],
+            "color": [0.30, 0.30, 0.30, 0.70],
+            "endColor": [0.18, 0.18, 0.18, 0.0],
+            "size": [0.08, 0.12],
+            "endSizeScale": 2.0,
+            "lifetime": [0.70, 1.25],
+            "offset": [0.0, 0.28, 0.0],
+            "spread": [0.04, 0.03, 0.04],
+            "velocity": [[-0.08, 0.08], [0.35, 0.65], [-0.08, 0.08]],
+            "gravity": 0.30,
+            "drag": 1.2,
+            "quality": {
+                "1": {"chance": 0.10},
+                "2": {"chance": 0.25},
+                "3": {"chance": 0.40}
+            }
+        },
+        "smoke": {
+            "texture": [1, 15],
+            "color": [0.30, 0.30, 0.30, 0.75],
+            "endColor": [0.18, 0.18, 0.18, 0.0],
+            "size": [0.09, 0.14],
+            "endSizeScale": 2.1,
+            "lifetime": [0.75, 1.35],
+            "spread": [0.08, 0.04, 0.08],
+            "velocity": [[-0.14, 0.14], [0.45, 0.80], [-0.14, 0.14]],
+            "gravity": 0.35,
+            "drag": 1.2
+        },
+
+        "lava_spark": {
+            "texture": [4, 15],
+            "color": [1.0, 0.65, 0.12, 1.0],
+            "endColor": [0.95, 0.18, 0.02, 0.0],
+            "size": [0.10, 0.15],
+            "endSizeScale": 0.25,
+            "lifetime": [0.65, 1.25],
+            "offset": [0.0, 0.42, 0.0],
+            "spread": [0.40, 0.05, 0.40],
+            "velocity": [[-1.30, 1.30], [2.40, 5.20], [-1.30, 1.30]],
+            "gravity": -14.0,
+            "drag": 0.9,
+            "bounce": 0.35,
+            "collides": true,
+            "emissive": true,
+            "requires": "airAbove",
+            "quality": {
+                "1": {"chance": 0.10},
+                "2": {"chance": 0.18},
+                "3": {"chance": 0.28}
+            }
+        },
+        "lava_smoke": {
+            "texture": [1, 15],
+            "color": [0.22, 0.20, 0.20, 0.70],
+            "endColor": [0.12, 0.12, 0.12, 0.0],
+            "size": [0.10, 0.15],
+            "endSizeScale": 2.2,
+            "lifetime": [0.90, 1.60],
+            "offset": [0.0, 0.44, 0.0],
+            "spread": [0.40, 0.05, 0.40],
+            "velocity": [[-0.15, 0.15], [0.50, 0.95], [-0.15, 0.15]],
+            "gravity": 0.35,
+            "drag": 1.0,
+            "quality": {
+                "1": {"chance": 0.035},
+                "2": {"chance": 0.06},
+                "3": {"chance": 0.14}
+            }
+        },
+
+        "water_splash": {
+            "texture": [2, 15],
+            "color": [0.28, 0.56, 1.0, 0.92],
+            "endColor": [0.75, 0.90, 1.0, 0.0],
+            "size": [0.10, 0.15],
+            "endSizeScale": 0.45,
+            "lifetime": [0.35, 0.72],
+            "count": [10, 28],
+            "offset": [0.0, 0.075, 0.0],
+            "spread": [0.25, 0.075, 0.25],
+            "outwardSpeed": [0.8, 2.8],
+            "velocity": [0, [2.0, 4.6], 0],
+            "gravity": -18.0,
+            "drag": 1.4,
+            "bounce": 0.15,
+            "collides": true
+        },
+        "warm_water_splash": {
+            "texture": [2, 15],
+            "color": [0.22, 0.78, 0.96, 0.92],
+            "endColor": [0.70, 0.95, 1.0, 0.0],
+            "size": [0.10, 0.15],
+            "endSizeScale": 0.45,
+            "lifetime": [0.35, 0.72],
+            "count": [10, 28],
+            "offset": [0.0, 0.075, 0.0],
+            "spread": [0.25, 0.075, 0.25],
+            "outwardSpeed": [0.8, 2.8],
+            "velocity": [0, [2.0, 4.6], 0],
+            "gravity": -18.0,
+            "drag": 1.4,
+            "bounce": 0.15,
+            "collides": true
+        },
+        "muddy_water_splash": {
+            "texture": [2, 15],
+            "color": [0.46, 0.42, 0.30, 0.92],
+            "endColor": [0.58, 0.52, 0.40, 0.0],
+            "size": [0.10, 0.15],
+            "endSizeScale": 0.45,
+            "lifetime": [0.35, 0.72],
+            "count": [10, 28],
+            "offset": [0.0, 0.075, 0.0],
+            "spread": [0.25, 0.075, 0.25],
+            "outwardSpeed": [0.8, 2.8],
+            "velocity": [0, [2.0, 4.6], 0],
+            "gravity": -18.0,
+            "drag": 1.4,
+            "bounce": 0.15,
+            "collides": true
+        },
+        "lava_splash": {
+            "texture": [4, 15],
+            "color": [1.0, 0.60, 0.10, 1.0],
+            "endColor": [0.92, 0.18, 0.02, 0.0],
+            "size": [0.11, 0.16],
+            "endSizeScale": 0.35,
+            "lifetime": [0.40, 0.85],
+            "count": [10, 28],
+            "offset": [0.0, 0.075, 0.0],
+            "spread": [0.25, 0.075, 0.25],
+            "outwardSpeed": [0.8, 2.8],
+            "velocity": [0, [2.0, 4.6], 0],
+            "gravity": -16.0,
+            "drag": 1.1,
+            "bounce": 0.30,
+            "collides": true,
+            "emissive": true
+        },
+
+        "water_bubble": {
+            "texture": [5, 15],
+            "color": [0.78, 0.92, 1.0, 0.85],
+            "endColor": [0.85, 0.96, 1.0, 0.0],
+            "size": [0.08, 0.12],
+            "endSizeScale": 0.65,
+            "lifetime": [0.50, 0.75],
+            "offset": [0.0, 0.275, 0.0],
+            "spread": [0.25, 0.175, 0.25],
+            "velocity": [[-0.5, 0.5], [0.8, 1.8], [-0.5, 0.5]],
+            "gravity": -4.0,
+            "drag": 2.0
+        },
+        "warm_water_bubble": {
+            "texture": [5, 15],
+            "color": [0.65, 0.92, 1.0, 0.85],
+            "endColor": [0.85, 0.98, 1.0, 0.0],
+            "size": [0.08, 0.12],
+            "endSizeScale": 0.65,
+            "lifetime": [0.30, 0.55],
+            "offset": [0.0, 0.275, 0.0],
+            "spread": [0.25, 0.175, 0.25],
+            "velocity": [[-0.5, 0.5], [0.8, 1.8], [-0.5, 0.5]],
+            "gravity": -4.0,
+            "drag": 2.0
+        },
+        "muddy_water_bubble": {
+            "texture": [5, 15],
+            "color": [0.56, 0.54, 0.42, 0.85],
+            "endColor": [0.68, 0.64, 0.50, 0.0],
+            "size": [0.08, 0.12],
+            "endSizeScale": 0.65,
+            "lifetime": [0.30, 0.55],
+            "offset": [0.0, 0.275, 0.0],
+            "spread": [0.25, 0.175, 0.25],
+            "velocity": [[-0.5, 0.5], [0.8, 1.8], [-0.5, 0.5]],
+            "gravity": -4.0,
+            "drag": 2.0
+        },
+
+        "falling_leaf": {
+            "texture": "block",
+            "face": "up",
+            "subUV": 0.25,
+            "color": [1.0, 1.0, 1.0, 1.0],
+            "endColor": [1.0, 1.0, 1.0, 0.0],
+            "size": [0.10, 0.14],
+            "endSizeScale": 0.90,
+            "lifetime": [4.0, 7.0],
+            "offset": [0.0, -0.55, 0.0],
+            "spread": [0.40, 0.0, 0.40],
+            "velocity": [[-0.25, 0.25], [-0.45, -0.35], [-0.25, 0.25]],
+            "gravity": -0.75,
+            "drag": 2.8,
+            "sway": 1.1,
+            "collides": true,
+            "requires": "airBelow",
+            "quality": {
+                "1": "None",
+                "2": {"chance": 0.008},
+                "3": {"chance": 0.02}
+            }
+        }
+    }
+}

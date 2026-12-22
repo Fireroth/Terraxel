@@ -36,7 +36,7 @@ public:
     bool isGrounded() const { return grounded; }
     bool isInLiquidCached() const { return inLiquid; }
     float getLiquidDragCached() const { return liquidDrag; }
-    bool isInLiquid(class World* world, float& outDrag) const;
+    bool isInLiquid(class World* world, float& outDrag, uint16_t* outBlockType = nullptr) const;
     uint16_t getEyeBlock(class World* world) const;
 
     void setPosition(const glm::dvec3& pos);
@@ -87,4 +87,11 @@ private:
     bool grounded = false;
     bool inLiquid = false;
     float liquidDrag = 0.0f;
+    uint16_t groundBlockType = 0;
+    uint16_t liquidBlockType = 0;
+    float frameInputMax = 0.0f;
+    float sprintParticleAccum = 0.0f;
+    float swimParticleAccum = 0.0f;
+    glm::vec3 frameInputRaw = glm::vec3(0.0f);
+    glm::vec3 frameInputApplied = glm::vec3(0.0f);
 };

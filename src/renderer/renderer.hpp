@@ -1,20 +1,12 @@
 #pragma once
 
 #include <string>
+#include <vector>
 #include "../world/world.hpp"
 #include "sky.hpp"
 
 class Renderer {
 public:
-    GLint uModelLoc = -1, uViewLoc = -1, uProjLoc = -1, uAtlasLoc = -1, uCrosshairAspectLoc = -1;
-    GLint uTranslucentModelLoc = -1, uTranslucentViewLoc = -1, uTranslucentProjLoc = -1, uTranslucentAtlasLoc = -1;
-    GLint uBorderModelLoc = -1, uBorderViewLoc = -1, uBorderProjLoc = -1;
-    GLint uTranslucentTimeLoc = -1;
-    GLint uOpaqueFogEnabledLoc = -1, uOpaqueFogDensityLoc = -1, uOpaqueFogStartLoc = -1, uOpaqueFogColorLoc = -1;
-    GLint uTranslucentFogEnabledLoc = -1, uTranslucentFogDensityLoc = -1, uTranslucentFogStartLoc = -1, uTranslucentFogColorLoc = -1;
-    GLint uOpaqueLightingEnabledLoc = -1, uTranslucentLightingEnabledLoc = -1;
-    GLint uOpaqueSunIntensityLoc = -1, uTranslucentSunIntensityLoc = -1;
-    GLint uOpaqueMinBrightnessLoc = -1, uTranslucentMinBrightnessLoc = -1;
     float timeOfDay = 6000.0f;
     bool dayCycleEnabled = true;
     Renderer();
@@ -49,6 +41,23 @@ private:
     GLuint translucentShaderProgram = 0;
     GLuint crosshairVAO = 0, crosshairVBO = 0, crosshairShaderProgram = 0;
     GLuint borderVAO = 0, borderVBO = 0, borderEBO = 0, borderShaderProgram = 0;
+    GLuint particleVAO = 0, particleQuadVBO = 0, particleQuadEBO = 0;
+    GLuint particleInstanceVBO = 0, particleShaderProgram = 0;
+
+    GLint uParticleViewLoc = -1, uParticleProjectionLoc = -1, uParticleAtlasLoc = -1;
+    GLint uParticleFogEnabledLoc = -1, uParticleFogDensityLoc = -1, uParticleFogStartLoc = -1;
+    GLint uParticleFogColorLoc = -1, uParticleLightingEnabledLoc = -1;
+    GLint uParticleSunIntensityLoc = -1, uParticleMinBrightnessLoc = -1;
+    GLint uModelLoc = -1, uViewLoc = -1, uProjLoc = -1, uAtlasLoc = -1, uCrosshairAspectLoc = -1;
+    GLint uTranslucentModelLoc = -1, uTranslucentViewLoc = -1, uTranslucentProjLoc = -1, uTranslucentAtlasLoc = -1;
+    GLint uBorderModelLoc = -1, uBorderViewLoc = -1, uBorderProjLoc = -1;
+    GLint uTranslucentTimeLoc = -1;
+    GLint uOpaqueFogEnabledLoc = -1, uOpaqueFogDensityLoc = -1, uOpaqueFogStartLoc = -1, uOpaqueFogColorLoc = -1;
+    GLint uTranslucentFogEnabledLoc = -1, uTranslucentFogDensityLoc = -1, uTranslucentFogStartLoc = -1, uTranslucentFogColorLoc = -1;
+    GLint uOpaqueLightingEnabledLoc = -1, uTranslucentLightingEnabledLoc = -1;
+    GLint uOpaqueSunIntensityLoc = -1, uTranslucentSunIntensityLoc = -1;
+    GLint uOpaqueMinBrightnessLoc = -1, uTranslucentMinBrightnessLoc = -1;
+    std::vector<ParticleSystem::ParticleInstance> particleInstances;
 
     // Post-processing FBO & Shaders
     GLuint fbo = 0;
@@ -99,4 +108,6 @@ private:
     void initCrosshair();
     void initBorderMesh();
     void initPostProcessQuad();
+    void initParticleRenderer();
+    void renderParticles(const glm::mat4& view, const glm::mat4& projection, const glm::dvec3& cameraPos);
 };

@@ -186,6 +186,13 @@ void placeBreakBlockOnClick(World* world, const Camera& camera, char action, uin
         if (oldType == 0) return;
         const auto* oldInfo = BlockDB::getBlockInfo(oldType);
 
+        glm::ivec3 breakWorldPos(
+            hit.hitChunk->chunkX * Chunk::chunkWidth + hit.hitBlockPos.x,
+            hit.hitBlockPos.y,
+            hit.hitChunk->chunkZ * Chunk::chunkDepth + hit.hitBlockPos.z
+        );
+        world->particles.spawn(world, "break", glm::dvec3(breakWorldPos), {.blockType = oldType});
+
         hit.hitChunk->blocks[hit.hitBlockPos.x][hit.hitBlockPos.y][hit.hitBlockPos.z].type = 0;
         hit.hitChunk->isModified = true;
         chunksToRemesh.insert(hit.hitChunk);

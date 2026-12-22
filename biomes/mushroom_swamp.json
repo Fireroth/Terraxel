@@ -131,12 +131,6 @@
                 "threshold": 0.9,
                 "allowedBlock": 23,
                 "yOffset": 0
-            },
-            {
-                "block": 56,
-                "threshold": 0.95,
-                "allowedBlock": 9,
-                "yOffset": 0
             }
         ],
         "ores": [

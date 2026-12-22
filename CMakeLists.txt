@@ -66,6 +66,7 @@ file(GLOB_RECURSE ASSET_FILES CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/biomes/*
     ${CMAKE_SOURCE_DIR}/worldPresets/*
     ${CMAKE_SOURCE_DIR}/sky.json
+    ${CMAKE_SOURCE_DIR}/particles.json
     ${CMAKE_SOURCE_DIR}/options.txt
     ${CMAKE_SOURCE_DIR}/controls.txt
     ${CMAKE_SOURCE_DIR}/Font.ttf
@@ -97,6 +98,8 @@ add_custom_command(
             ${CMAKE_SOURCE_DIR}/worldPresets ${OUTPUT_DIR}/assets/worldPresets
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_SOURCE_DIR}/sky.json" "${OUTPUT_DIR}/assets/sky.json"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_SOURCE_DIR}/particles.json" "${OUTPUT_DIR}/assets/particles.json"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_SOURCE_DIR}/options.txt" "${OUTPUT_DIR}/config/options.txt"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different

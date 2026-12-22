@@ -8,6 +8,15 @@
 
 class BlockDB {
 public:
+    struct BlockParticles {
+        std::string breakParticle = "block_break";
+        std::string stepParticle = "footstep";
+        std::string landingParticle = "landing";
+        std::string splashParticle;
+        std::string swimParticle;
+        std::vector<std::string> ambientParticles;
+    };
+
     struct BlockInfo {
         glm::vec2 textureCoords[6];
         std::vector<std::array<glm::vec2,6>> multiTextureCoords;
@@ -20,6 +29,7 @@ public:
         bool renderFacesInBetween;
         std::string tabName;
         uint8_t lightEmission;
+        BlockParticles particles;
     };
 
     static void init();

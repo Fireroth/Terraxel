@@ -97,6 +97,23 @@ void BlockDB::init() {
                 info.renderFacesInBetween = obj.value("renderFacesInBetween", false);
                 info.tabName = obj.value("tabName", std::string("Blocks"));
                 info.lightEmission = obj.value("lightEmission", 0);
+                if (obj.contains("particles") && obj["particles"].is_object()) {
+                    const auto &p = obj["particles"];
+                    info.particles.breakParticle = p.value("break", info.particles.breakParticle);
+                    info.particles.stepParticle = p.value("step", info.particles.stepParticle);
+                    info.particles.landingParticle = p.value("landing", info.particles.landingParticle);
+                    info.particles.splashParticle = p.value("splash", std::string(""));
+                    info.particles.swimParticle = p.value("swim", std::string(""));
+                    if (p.contains("ambient")) {
+                        if (p["ambient"].is_string()) {
+                            info.particles.ambientParticles.push_back(p["ambient"].get<std::string>());
+                        } else if (p["ambient"].is_array()) {
+                            for (const auto &item : p["ambient"]) {
+                                if (item.is_string()) info.particles.ambientParticles.push_back(item.get<std::string>());
+                            }
+                        }
+                    }
+                }
 
                 std::string baseName = blockKey;
                 std::string variant;

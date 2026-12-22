@@ -8,6 +8,7 @@
 #include <memory>
 #include <glm/glm.hpp>
 #include "../core/threadPool.hpp"
+#include "../renderer/particleSystem.hpp"
 #include "chunk.hpp"
 
 struct Frustum {
@@ -44,8 +45,10 @@ public:
     static bool isChunkInFrustum(int chunkX, int chunkZ, const Frustum& frustum, const glm::dvec3& cameraPos);
 
     mutable std::shared_mutex chunksMutex;
+    ParticleSystem particles;
 
 private:
+    friend class ParticleSystem;
     std::map<std::pair<int, int>, Chunk*> chunks;
     int lastPlayerChunkX = INT32_MIN;
     int lastPlayerChunkZ = INT32_MIN;

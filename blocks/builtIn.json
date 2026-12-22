@@ -97,7 +97,11 @@
         "name": "Water",
         "model": "liquid",
         "renderFacesInBetween": false,
-        "tabName": "Liquids"
+        "tabName": "Liquids",
+        "particles": {
+            "splash": "water_splash",
+            "swim": "water_bubble"
+        }
     },
 
     "lava": {
@@ -110,7 +114,12 @@
         "model": "liquid",
         "renderFacesInBetween": false,
         "tabName": "Liquids",
-        "lightEmission": 15
+        "lightEmission": 15,
+        "particles": {
+            "splash": "lava_splash",
+            "swim": "lava_spark",
+            "ambient": ["lava_spark", "lava_smoke"]
+        }
     },
 
     "leaves:slow": {
@@ -121,7 +130,8 @@
         "name": "Leaves",
         "model": "cube",
         "renderFacesInBetween": true,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "leaves:fast": {
@@ -132,7 +142,8 @@
         "name": "Leaves",
         "model": "cube",
         "renderFacesInBetween": false,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "cactus": {
@@ -253,7 +264,8 @@
         "name": "Fir Leaves",
         "model": "cube",
         "renderFacesInBetween": true,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
         
     "fir_leaves:fast": {
@@ -264,7 +276,8 @@
         "name": "Fir Leaves",
         "model": "cube",
         "renderFacesInBetween": false,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "dark_grass_block": {
@@ -297,7 +310,8 @@
         "name": "Pebble",
         "model": "pebble",
         "renderFacesInBetween": false,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "break": "block_break_small" }
     },
 
     "dark_short_grass": {
@@ -407,7 +421,8 @@
         "name": "Red Maple Leaves",
         "model": "cube",
         "renderFacesInBetween": true,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "red_maple_leaves:fast": {
@@ -418,7 +433,8 @@
         "name": "Red Maple Leaves",
         "model": "cube",
         "renderFacesInBetween": false,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "orange _maple_leaves:slow": {
@@ -429,7 +445,8 @@
         "name": "Orange Maple Leaves",
         "model": "cube",
         "renderFacesInBetween": true,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "orange _maple_leaves:fast": {
@@ -440,7 +457,8 @@
         "name": "Orange Maple Leaves",
         "model": "cube",
         "renderFacesInBetween": false,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "yellow_maple_leaves:slow": {
@@ -451,7 +469,8 @@
         "name": "Yellow Maple Leaves",
         "model": "cube",
         "renderFacesInBetween": true,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "yellow_maple_leaves:fast": {
@@ -462,7 +481,8 @@
         "name": "Yellow Maple Leaves",
         "model": "cube",
         "renderFacesInBetween": true,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "maple_log": {
@@ -616,7 +636,8 @@
         "name": "Green Maple Leaves",
         "model": "cube",
         "renderFacesInBetween": true,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "green_maple_leaves:fast": {
@@ -627,7 +648,8 @@
         "name": "Green Maple Leaves",
         "model": "cube",
         "renderFacesInBetween": false,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "green_maple_leaves_carpet": {
@@ -738,7 +760,8 @@
         "name": "Brown Mushroom",
         "model": "flat_mushroom",
         "renderFacesInBetween": false,
-        "tabName": "Plants"
+        "tabName": "Plants",
+        "particles": { "break": "block_break_small" }
     },
 
     "red_mushroom:slow": {
@@ -751,7 +774,8 @@
         "name": "Red Mushroom",
         "model": "round_mushroom",
         "renderFacesInBetween": false,
-        "tabName": "Plants"
+        "tabName": "Plants",
+        "particles": { "break": "block_break_small" }
     },
     
     "grassy_stone": {
@@ -784,7 +808,8 @@
         "name": "Palm Leaves",
         "model": "cube",
         "renderFacesInBetween": true,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "palm_leaves:fast": {
@@ -795,7 +820,8 @@
         "name": "Palm Leaves",
         "model": "cube",
         "renderFacesInBetween": false,
-        "tabName": "Blocks"
+        "tabName": "Blocks",
+        "particles": { "ambient": "falling_leaf" }
     },
 
     "palm_plank": {
@@ -851,7 +877,11 @@
         "name": "Warm Water",
         "model": "liquid",
         "renderFacesInBetween": false,
-        "tabName": "Liquids"
+        "tabName": "Liquids",
+        "particles": {
+            "splash": "warm_water_splash",
+            "swim": "warm_water_bubble"
+        }
     },
 
     "blue_sand": {
@@ -1617,7 +1647,11 @@
         "model": "torch",
         "renderFacesInBetween": false,
         "tabName": "Blocks",
-        "lightEmission": 15
+        "lightEmission": 15,
+        "particles": {
+            "ambient": ["torch_flame", "torch_smoke"],
+            "break": "block_break_small"
+        }
     },
 
     "coal_ore": {
@@ -1915,7 +1949,11 @@
         "name": "Muddy Water",
         "model": "liquid",
         "renderFacesInBetween": false,
-        "tabName": "Liquids"
+        "tabName": "Liquids",
+        "particles": {
+            "splash": "muddy_water_splash",
+            "swim": "muddy_water_bubble"
+        }
     },
 
     "bush": {

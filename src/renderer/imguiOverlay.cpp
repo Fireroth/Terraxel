@@ -645,7 +645,7 @@ void ImGuiOverlay::renderPauseMenu(Camera& camera, World* world, Renderer* rende
 
         case PauseMenuPage::Video: {
             float sliderHeight = buttonSize.y;
-            float totalH = titleH + spacing + 9 * (sliderHeight + spacing) + buttonSize.y;
+            float totalH = titleH + spacing + 10 * (sliderHeight + spacing) + buttonSize.y;
             MenuLayout layout(totalH, spacing);
 
             drawMenuTitle(layout, "Video Settings");
@@ -711,6 +711,15 @@ void ImGuiOverlay::renderPauseMenu(Camera& camera, World* world, Renderer* rende
 
             if (drawMenuSliderInt(layout, "Cloud Distance", "##CloudRenderDistance", &renderer->cloudRenderDistance, 4, 96, 300.0f, "%d chunks")) {
                 setOption("cloud_render_distance", static_cast<float>(renderer->cloudRenderDistance));
+            }
+
+            int particlesSetting = std::clamp(getOptionInt("particles"), 0, 3);
+            static const char* particleLabels[] = { "Off", "Minimal", "Decreased", "All" };
+            if (drawMenuSliderInt(layout, "Particles", "##Particles", &particlesSetting, 0, 3, 300.0f, "%d", particleLabels)) {
+                setOption("particles", static_cast<float>(particlesSetting));
+                if (particlesSetting == 0 && world) {
+                    world->particles.clear();
+                }
             }
 
             float leftColumnEndY = layout.y;
@@ -1004,6 +1013,7 @@ void ImGuiOverlay::renderDebugWindow(Camera& camera, World* world, Renderer* ren
     ImGui::Text("Chunk: %d, %d", chunkX, chunkZ);
     ImGui::Text("Chunk Biome: %s", eyeChunk && eyeChunk->biomeIndex >= 0 ? BiomeDB::getBiome(eyeChunk->biomeIndex) ? BiomeDB::getBiome(eyeChunk->biomeIndex)->name.c_str() : "Unknown" : "Unknown");
     ImGui::Text("World Preset: %s", curPreset ? curPreset->name.c_str() : "Default");
+    ImGui::Text("Particles: %zu / %zu", world ? world->particles.getActiveCount() : size_t(0), ParticleSystem::MAX_PARTICLES);
     ImGui::Text("Message elapsed time: %.5f", g_toast.elapsed);
     ImGui::Separator();
     ImGui::Text("Camera -> Yaw: %.2f", camYaw);
@@ -1259,13 +1269,13 @@ void ImGuiOverlay::renderHotbar() {
         bool isSelected = (i == selectedHotbarIndex);
         if (isSelected) {
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.40f, 0.68f, 1.0f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.20f, 0.51f, 0.83f, 1.0f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.20f, 0.51f, 0.83f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.15f, 0.40f, 0.68f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.15f, 0.40f, 0.68f, 1.0f));
             ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.40f, 0.70f, 1.00f, 1.0f));
         } else {
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.13f, 0.15f, 0.20f, 1.0f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.18f, 0.21f, 0.28f, 1.0f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.10f, 0.12f, 0.16f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.13f, 0.15f, 0.20f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.13f, 0.15f, 0.20f, 1.0f));
             ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.25f, 0.30f, 0.42f, 1.0f));
         }
 

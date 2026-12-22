@@ -87,6 +87,7 @@ void World::reset() {
 
     chunkLoadQueue.clear();
 
+    particles.clear();
     clearPendingBlockPlacements();
     lastPlayerChunkX = INT32_MIN;
     lastPlayerChunkZ = INT32_MIN;

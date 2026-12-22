@@ -34,6 +34,11 @@ Renderer::~Renderer() {
     glDeleteVertexArrays(1, &borderVAO);
     glDeleteBuffers(1, &borderVBO);
     glDeleteBuffers(1, &borderEBO);
+    glDeleteVertexArrays(1, &particleVAO);
+    glDeleteBuffers(1, &particleQuadVBO);
+    glDeleteBuffers(1, &particleQuadEBO);
+    glDeleteBuffers(1, &particleInstanceVBO);
+    glDeleteProgram(particleShaderProgram);
 
     glDeleteProgram(borderShaderProgram);
     glDeleteFramebuffers(1, &fbo);
@@ -79,6 +84,10 @@ void Renderer::init() {
     std::string skyVertexSource = loadShaderSource("assets/shaders/sky_vertex.glsl");
     std::string skyFragmentSource = loadShaderSource("assets/shaders/sky_fragment.glsl");
     skyShaderProgram = createShaderProgram(skyVertexSource.c_str(), skyFragmentSource.c_str());
+
+    std::string particleVertexSource = loadShaderSource("assets/shaders/particle_vertex.glsl");
+    std::string particleFragmentSource = loadShaderSource("assets/shaders/particle_fragment.glsl");
+    particleShaderProgram = createShaderProgram(particleVertexSource.c_str(), particleFragmentSource.c_str());
 
     uCrosshairAspectLoc = glGetUniformLocation(crosshairShaderProgram, "aspectRatio");
 
@@ -143,6 +152,17 @@ void Renderer::init() {
     uSkyCloudOffsetLoc = glGetUniformLocation(skyShaderProgram, "cloudOffset");
     uSkyMaxCloudDistLoc = glGetUniformLocation(skyShaderProgram, "maxCloudDist");
 
+    uParticleViewLoc = glGetUniformLocation(particleShaderProgram, "view");
+    uParticleProjectionLoc = glGetUniformLocation(particleShaderProgram, "projection");
+    uParticleAtlasLoc = glGetUniformLocation(particleShaderProgram, "atlas");
+    uParticleFogEnabledLoc = glGetUniformLocation(particleShaderProgram, "fogEnabled");
+    uParticleFogDensityLoc = glGetUniformLocation(particleShaderProgram, "fogDensity");
+    uParticleFogStartLoc = glGetUniformLocation(particleShaderProgram, "fogStartDistance");
+    uParticleFogColorLoc = glGetUniformLocation(particleShaderProgram, "fogColor");
+    uParticleLightingEnabledLoc = glGetUniformLocation(particleShaderProgram, "lightingEnabled");
+    uParticleSunIntensityLoc = glGetUniformLocation(particleShaderProgram, "sunIntensity");
+    uParticleMinBrightnessLoc = glGetUniformLocation(particleShaderProgram, "minBrightness");
+
     LOG_INFO("Renderer: Loading texture assets");
     loadTextureAtlas("assets/textures/blocks.png");
     textureAtlas2D = loadTexture2D("assets/textures/blocks.png");
@@ -152,8 +172,10 @@ void Renderer::init() {
     initCrosshair();
     initBorderMesh();
     initPostProcessQuad();
+    initParticleRenderer();
 
     sky.init(SaveManager::getActiveSeed());
+    world.particles.loadDefinitions();
 
     currentFov = getOptionFloat("fov");
 
@@ -255,6 +277,84 @@ void Renderer::initPostProcessQuad() {
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
 
     glBindVertexArray(0);
+}
+
+void Renderer::initParticleRenderer() {
+    const float vertices[] = {-0.5f, -0.5f, 0.5f, -0.5f, 0.5f, 0.5f, -0.5f, 0.5f};
+    const unsigned int indices[] = {0, 1, 2, 2, 3, 0};
+
+    glGenVertexArrays(1, &particleVAO);
+    glGenBuffers(1, &particleQuadVBO);
+    glGenBuffers(1, &particleQuadEBO);
+    glGenBuffers(1, &particleInstanceVBO);
+
+    glBindVertexArray(particleVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, particleQuadVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, particleQuadEBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ARRAY_BUFFER, particleInstanceVBO);
+    const GLsizei stride = static_cast<GLsizei>(sizeof(ParticleSystem::ParticleInstance));
+
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(ParticleSystem::ParticleInstance, relPos));
+    glVertexAttribDivisor(1, 1);
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(ParticleSystem::ParticleInstance, size));
+    glVertexAttribDivisor(2, 1);
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(ParticleSystem::ParticleInstance, texRect));
+    glVertexAttribDivisor(3, 1);
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 1, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(ParticleSystem::ParticleInstance, layer));
+    glVertexAttribDivisor(4, 1);
+    glEnableVertexAttribArray(5);
+    glVertexAttribPointer(5, 4, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(ParticleSystem::ParticleInstance, color));
+    glVertexAttribDivisor(5, 1);
+    glEnableVertexAttribArray(6);
+    glVertexAttribPointer(6, 2, GL_FLOAT, GL_FALSE, stride, (void*)offsetof(ParticleSystem::ParticleInstance, light));
+    glVertexAttribDivisor(6, 1);
+
+    glBindVertexArray(0);
+    particleInstances.reserve(ParticleSystem::MAX_PARTICLES);
+}
+
+void Renderer::renderParticles(const glm::mat4& view, const glm::mat4& projection, const glm::dvec3& cameraPos) {
+    world.particles.getRenderInstances(cameraPos, particleInstances);
+    if (particleInstances.empty()) return;
+
+    glUseProgram(particleShaderProgram);
+    glUniformMatrix4fv(uParticleViewLoc, 1, GL_FALSE, &view[0][0]);
+    glUniformMatrix4fv(uParticleProjectionLoc, 1, GL_FALSE, &projection[0][0]);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, textureAtlas);
+    glUniform1i(uParticleAtlasLoc, 0);
+    glUniform1i(uParticleFogEnabledLoc, fogEnabled ? 1 : 0);
+    glUniform1f(uParticleFogDensityLoc, fogDensity);
+    glUniform1f(uParticleFogStartLoc, fogStartDistance);
+    glUniform3fv(uParticleFogColorLoc, 1, &fogColor[0]);
+    glUniform1i(uParticleLightingEnabledLoc, lightingEnabled ? 1 : 0);
+    glUniform1f(uParticleSunIntensityLoc, sky.sunIntensity);
+    glUniform1f(uParticleMinBrightnessLoc, minBrightness);
+
+    glBindVertexArray(particleVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, particleInstanceVBO);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(particleInstances.size() * sizeof(ParticleSystem::ParticleInstance)), particleInstances.data(), GL_STREAM_DRAW);
+
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr, static_cast<GLsizei>(particleInstances.size()));
+    glDepthMask(GL_TRUE);
+    glEnable(GL_CULL_FACE);
+
+    glBindVertexArray(0);
+    glUseProgram(0);
 }
 
 void Renderer::renderWorld(const Camera& camera, float aspectRatio, float deltaTime, float currentFrame) {
@@ -447,7 +547,6 @@ void Renderer::renderWorld(const Camera& camera, float aspectRatio, float deltaT
     }
 
     // -------------------------------- Render translucent & liquid --------------------------------
-
     glEnable(GL_BLEND);
     glEnable(GL_CULL_FACE);
 
@@ -464,6 +563,11 @@ void Renderer::renderWorld(const Camera& camera, float aspectRatio, float deltaT
     uploadEnvironmentUniforms(uTranslucentFogEnabledLoc, uTranslucentFogDensityLoc, uTranslucentFogStartLoc, uTranslucentFogColorLoc, uTranslucentLightingEnabledLoc, uTranslucentSunIntensityLoc, uTranslucentMinBrightnessLoc);
 
     world.renderTranslucent(camera, uTranslucentModelLoc, frustum);
+
+    // -------------------------------- Update & Render Particles --------------------------------
+    const glm::dvec3 cameraPosition = camera.getPositionDouble();
+    world.particles.update(deltaTime, &world, cameraPosition);
+    renderParticles(view, projection, cameraPosition);
 
     // -------------------- Render selected block border --------------------
     glEnable(GL_DEPTH_TEST);
