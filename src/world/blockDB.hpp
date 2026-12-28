@@ -24,6 +24,7 @@ public:
         bool translucent;
         bool liquid;
         float drag;
+        std::string key;
         std::string name;
         std::string modelName;
         bool renderFacesInBetween;
@@ -33,6 +34,7 @@ public:
     };
 
     static void init();
+    static bool hasBlock(uint16_t blockId);
     static const BlockInfo* getBlockInfo(const uint16_t& blockName);
     static const std::vector<uint16_t>& getRegisteredBlockIDs();
 

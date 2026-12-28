@@ -121,6 +121,7 @@ void BlockDB::init() {
                     baseName = blockKey.substr(0, pos);
                     variant = blockKey.substr(pos + 1);
                 }
+                info.key = baseName;
 
                 tempEntries.push_back({baseName, variant, id, info});
                 blocksLoaded++;
@@ -189,6 +190,10 @@ void BlockDB::init() {
     }
 
     LOG_INFO("BlockDB: loaded ", blockData.size(), " blocks");
+}
+
+bool BlockDB::hasBlock(uint16_t blockId) {
+    return blockId != 0 && blockDataArray[blockId] != nullptr;
 }
 
 const BlockDB::BlockInfo* BlockDB::getBlockInfo(const uint16_t& blockName) {

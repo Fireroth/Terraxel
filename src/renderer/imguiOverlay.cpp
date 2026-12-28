@@ -17,6 +17,7 @@
 #include "../core/window.hpp"
 #include "../core/saveManager.hpp"
 #include "../world/worldPresetsDB.hpp"
+#include "../world/inventoryDB.hpp"
 #include "../core/logger.hpp"
 #include "../core/console.hpp"
 
@@ -376,6 +377,8 @@ void ImGuiOverlay::render(float deltaTime, Camera& camera, World* world, Rendere
     // Main menu screen
     if (mainMenuOpen) {
         lastSelectedHotbarIndex = -1;
+        heldBlockId = 0;
+        prevInventoryOpen = false;
         renderMainMenu(camera, world, renderer);
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -397,10 +400,13 @@ void ImGuiOverlay::render(float deltaTime, Camera& camera, World* world, Rendere
     // Inventory window
     if (inventoryOpen) {
         renderInventory();
+    } else {
+        heldBlockId = 0;
     }
+    prevInventoryOpen = inventoryOpen;
 
     // Hotbar UI
-    if (hotbarOpen && !pauseMenuOpen) {
+    if (hotbarOpen && !pauseMenuOpen && !inventoryOpen) {
         renderHotbar();
     }
 
@@ -412,7 +418,7 @@ void ImGuiOverlay::render(float deltaTime, Camera& camera, World* world, Rendere
     prevConsoleOpen = consoleOpen;
 
     // Temporary messages
-    if (hotbarOpen && !pauseMenuOpen) {
+    if (hotbarOpen && !pauseMenuOpen && !inventoryOpen) {
         renderMessage(deltaTime);
     }
 
@@ -700,6 +706,7 @@ void ImGuiOverlay::renderPauseMenu(Camera& camera, World* world, Renderer* rende
                 setOption("faster_models", static_cast<float>(fasterModelsEnabled ? 1 : 0));
                 world->reset();
                 BlockDB::init();
+                InventoryDB::init();
                 updateBlockDBItems();
                 BlockPreviewRenderer::generatePreviews();
             }
@@ -1029,7 +1036,11 @@ void ImGuiOverlay::renderDebugWindow(Camera& camera, World* world, Renderer* ren
     ImGui::Text("Camera -> Sky Light: %d", eyeSkyLight);
     ImGui::Text("Camera -> Block Light: %d", eyeBlockLight);
     ImGui::Separator();
-    ImGui::Text("Input -> Selected: %s", BlockDB::getBlockInfo(selectedBlockType)->name.c_str());
+    if (selectedBlockType == 0) {
+        ImGui::Text("Input -> Selected: Empty");
+    } else {
+        ImGui::Text("Input -> Selected: %s", BlockDB::getBlockInfo(selectedBlockType)->name.c_str());
+    }
     ImGui::Text("Input -> Selected ID: %d", selectedBlockType);
     ImGui::Separator();
     if (blockInfo.valid) {
@@ -1054,26 +1065,172 @@ void ImGuiOverlay::renderDebugWindow(Camera& camera, World* world, Renderer* ren
     ImGui::End();
 }
 
+static void getBlockIconUV(uint16_t blockId, ImTextureID& outTexId, ImVec2& outUv0, ImVec2& outUv1) {
+    GLuint previewTex = BlockPreviewRenderer::getPreviewTexture(blockId);
+    if (previewTex) {
+        outTexId = (ImTextureID)(intptr_t)previewTex;
+        outUv0 = ImVec2(0.0f, 1.0f);
+        outUv1 = ImVec2(1.0f, 0.0f);
+    } else {
+        outTexId = ImGuiOverlay::texAtlas;
+        const auto* blockInfo = BlockDB::getBlockInfo(blockId);
+        int tileX = static_cast<int>(blockInfo->textureCoords[0].x);
+        int tileY = static_cast<int>(blockInfo->textureCoords[0].y);
+        outUv0 = ImVec2((tileX * 16) / 256.0f, ((16 - tileY) * 16) / 256.0f);
+        outUv1 = ImVec2(((tileX + 1) * 16) / 256.0f, ((15 - tileY) * 16) / 256.0f);
+    }
+}
+
+static void drawBlockIconAt(ImDrawList* drawList, uint16_t blockId, const ImVec2& minPos, const ImVec2& maxPos) {
+    if (blockId == 0) return;
+    ImTextureID texId;
+    ImVec2 uv0, uv1;
+    getBlockIconUV(blockId, texId, uv0, uv1);
+    drawList->AddImage(texId, minPos, maxPos, uv0, uv1);
+}
+
+static void drawBlockTooltip(uint16_t blockId) {
+    const auto* blockInfo = BlockDB::getBlockInfo(blockId);
+    if (!blockInfo) return;
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 6.0f));
+    ImGui::BeginTooltip();
+    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+    ImGui::TextUnformatted(blockInfo->name.c_str());
+    ImGui::PopStyleColor();
+    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.65f, 0.65f, 0.70f, 1.0f));
+    ImGui::Text("ID: %d", blockId);
+    ImGui::PopStyleColor();
+    ImGui::EndTooltip();
+    ImGui::PopStyleVar();
+}
+
+static void drawSearchGlyph(ImDrawList* drawList, const ImVec2& center, float radius, ImU32 color) {
+    ImVec2 glassCenter(center.x - radius * 0.2f, center.y - radius * 0.2f);
+    float glassRadius = radius * 0.6f;
+    drawList->AddCircle(glassCenter, glassRadius, color, 16, 2.0f);
+    float handleStart = glassRadius * 0.72f;
+    drawList->AddLine(
+        ImVec2(glassCenter.x + handleStart, glassCenter.y + handleStart),
+        ImVec2(center.x + radius * 0.85f, center.y + radius * 0.85f),
+        color,
+        2.4f
+    );
+}
+
+static void drawTrashGlyph(ImDrawList* drawList, const ImVec2& center, float halfSize, ImU32 color) {
+    drawList->AddLine(
+        ImVec2(center.x - halfSize, center.y - halfSize),
+        ImVec2(center.x + halfSize, center.y + halfSize),
+        color, 2.4f
+    );
+    drawList->AddLine(
+        ImVec2(center.x + halfSize, center.y - halfSize),
+        ImVec2(center.x - halfSize, center.y + halfSize),
+        color, 2.4f
+    );
+}
+
+static void drawInventorySlotFrame(ImDrawList* drawList, const ImVec2& rMin, const ImVec2& rMax, bool isSelected, bool isTrash) {
+    ImU32 bgCol = isTrash ? IM_COL32(42, 24, 27, 255) : IM_COL32(15, 18, 23, 255);
+    ImU32 shadowCol = IM_COL32(10, 12, 16, 255);
+    ImU32 bevelCol = isTrash ? IM_COL32(82, 44, 48, 255) : IM_COL32(54, 62, 80, 255);
+    ImU32 borderCol = isTrash ? IM_COL32(95, 48, 52, 255) : IM_COL32(43, 48, 64, 255);
+
+    drawList->AddRectFilled(rMin, rMax, bgCol);
+    if (isSelected) {
+        drawList->AddRectFilled(rMin, rMax, IM_COL32(38, 102, 173, 70));
+    }
+
+    drawList->AddLine(ImVec2(rMin.x + 1.0f, rMin.y + 1.0f), ImVec2(rMax.x - 1.0f, rMin.y + 1.0f), shadowCol, 1.0f);
+    drawList->AddLine(ImVec2(rMin.x + 1.0f, rMin.y + 1.0f), ImVec2(rMin.x + 1.0f, rMax.y - 1.0f), shadowCol, 1.0f);
+    drawList->AddLine(ImVec2(rMin.x + 1.0f, rMax.y - 2.0f), ImVec2(rMax.x - 1.0f, rMax.y - 2.0f), bevelCol, 1.0f);
+    drawList->AddLine(ImVec2(rMax.x - 2.0f, rMin.y + 1.0f), ImVec2(rMax.x - 2.0f, rMax.y - 1.0f), bevelCol, 1.0f);
+
+    if (isSelected) {
+        drawList->AddRect(rMin, rMax, IM_COL32(52, 132, 211, 255), 0.0f, 0, 2.0f);
+    } else {
+        drawList->AddRect(rMin, rMax, borderCol, 0.0f, 0, 1.0f);
+    }
+}
+
 void ImGuiOverlay::renderInventory() {
     ImGuiIO& io = ImGui::GetIO();
 
-    const float slotSize = 64.0f;
-    const float slotPad = 6.0f;
-    const float slotGap = 4.0f;
-    const uint8_t itemsPerRow = 7;
-    const float gridWidth = itemsPerRow * (slotSize + slotPad * 2 + slotGap) - slotGap + 16.0f;
-    const float winWidth = gridWidth + 20.0f;
-    const float winHeight = io.DisplaySize.y * 0.65f;
+    if (!prevInventoryOpen) {
+        heldBlockId = 0;
+    }
 
-    ImVec2 invPos(io.DisplaySize.x * 0.5f - winWidth * 0.5f, io.DisplaySize.y * 0.5f - winHeight * 0.5f);
-    ImGui::SetNextWindowPos(invPos, ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(winWidth, winHeight), ImGuiCond_Always);
+    const auto& allTabs = InventoryDB::getTabs();
+    bool showInternal = getOptionInt("show_internal_tab") != 0;
+    std::vector<const InventoryTab*> visibleTabs;
+    visibleTabs.reserve(allTabs.size());
+    for (const auto& tab : allTabs) {
+        if (tab.isInternal && !showInternal) continue;
+        visibleTabs.push_back(&tab);
+    }
 
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.06f, 0.07f, 0.09f, 0.95f));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.17f, 0.18f, 0.24f, 1.00f));
+    if (visibleTabs.empty()) return;
+
+    if (activeInventoryTab < 0 || activeInventoryTab >= static_cast<int>(visibleTabs.size())) {
+        activeInventoryTab = 0;
+        inventoryScrollRow = 0;
+    }
+
+    // Ctrl+F jumps to the search tab if one exists
+    if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_F, false)) {
+        for (int t = 0; t < static_cast<int>(visibleTabs.size()); ++t) {
+            if (visibleTabs[t]->isSearch) {
+                activeInventoryTab = t;
+                inventoryScrollRow = 0;
+                focusInventorySearch = true;
+                break;
+            }
+        }
+    }
+
+    const InventoryTab* currentTab = visibleTabs[activeInventoryTab];
+    if (!prevInventoryOpen && currentTab->isSearch) {
+        focusInventorySearch = true;
+    }
+
+    constexpr int itemsPerRow = 9;
+    constexpr int visibleRows = 5;
+    constexpr float slotSize = 64.0f;
+    constexpr float iconPad = 5.0f;
+    constexpr float slotGap = 4.0f;
+    constexpr float padX = 14.0f;
+    constexpr float padY = 12.0f;
+    constexpr float headerH = 34.0f;
+    constexpr float headerGap = 8.0f;
+    constexpr float dividerGap = 16.0f;
+    constexpr float colGap = 8.0f;
+    constexpr float rightColW = 30.0f;
+    constexpr float scrollbarW = 18.0f;
+    constexpr float tabW = 72.0f;
+    constexpr float tabH = 56.0f;
+    constexpr float tabGap = 4.0f;
+
+    const float gridW = itemsPerRow * slotSize + (itemsPerRow - 1) * slotGap;
+    const float gridH = visibleRows * slotSize + (visibleRows - 1) * slotGap;
+    const float panelW = padX * 2.0f + gridW + colGap + rightColW;
+    const float panelH = padY * 2.0f + headerH + headerGap + gridH + dividerGap + slotSize;
+    const float totalW = panelW;
+    const float panelDepth = 4.0f;
+    const float totalH = tabH + panelH + panelDepth;
+
+    ImVec2 winPos(
+        std::floor((io.DisplaySize.x - totalW) * 0.5f),
+        std::floor((io.DisplaySize.y - totalH) * 0.5f)
+    );
+
+    ImGui::SetNextWindowPos(winPos, ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(totalW, totalH), ImGuiCond_Always);
+
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
+    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
 
     ImGui::Begin("Inventory",
             nullptr,
@@ -1081,114 +1238,487 @@ void ImGuiOverlay::renderInventory() {
             ImGuiWindowFlags_NoMove |
             ImGuiWindowFlags_NoResize |
             ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoScrollbar);
+            ImGuiWindowFlags_NoScrollbar |
+            ImGuiWindowFlags_NoScrollWithMouse);
 
-    ImGui::PushStyleColor(ImGuiCol_Tab, ImVec4(0.11f, 0.13f, 0.17f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_TabHovered, ImVec4(0.20f, 0.51f, 0.83f, 0.85f));
-    ImGui::PushStyleColor(ImGuiCol_TabActive, ImVec4(0.20f, 0.51f, 0.83f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_TabSelectedOverline, ImVec4(0.20f, 0.59f, 0.38f, 1.0f));
-    ImGui::PushStyleVar(ImGuiStyleVar_TabRounding, 0.0f);
+    ImDrawList* drawList = ImGui::GetWindowDrawList();
 
-    if (ImGui::BeginTabBar("InventoryTabs")) {
-        for (const auto& tabName : tabOrder) {
-            if (tabName == "Internal" && !getOptionInt("show_internal_tab")) {
-                continue;
-            }
-            auto& indices = tabMap[tabName];
-            if (ImGui::BeginTabItem(tabName.c_str())) {
-                ImGui::Spacing();
-                ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, ImVec4(0,0,0,0));
-                ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, ImVec4(0,0,0,0));
-                ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, ImVec4(0,0,0,0));
-                ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, ImVec4(0,0,0,0));
-                ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 0.0f);
-                ImGui::BeginChild("BlockGrid", ImVec2(0, 0), false, 0);
-                ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
-                ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-                ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(slotPad, slotPad));
-                ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(slotGap, slotGap));
+    const ImVec2 panelMin(winPos.x, winPos.y + tabH);
+    const ImVec2 panelMax(winPos.x + panelW, panelMin.y + panelH);
 
-                {
-                    const float totalSlotW = slotSize + slotPad * 2.0f;
-                    const float rowW = itemsPerRow * totalSlotW + (itemsPerRow - 1) * slotGap;
-                    const float availW = ImGui::GetContentRegionAvail().x;
-                    const float offsetX = std::max(0.0f, (availW - rowW) * 0.5f);
-                    ImGui::Indent(offsetX);
-                }
+    // Main panel background and border
+    drawList->AddRectFilled(panelMin, ImVec2(panelMax.x, panelMax.y + panelDepth), IM_COL32(15, 17, 24, 255));
+    drawList->AddRectFilled(panelMin, panelMax, IM_COL32(27, 31, 41, 250));
+    drawList->AddRectFilled(panelMin, ImVec2(panelMax.x, panelMin.y + 2.0f), IM_COL32(255, 255, 255, 30));
+    drawList->AddRect(panelMin, panelMax, IM_COL32(43, 46, 61, 255), 0.0f, 0, 1.0f);
 
-                for (size_t n = 0; n < indices.size(); n++) {
-                    size_t i = indices[n];
-
-                    GLuint previewTex = BlockPreviewRenderer::getPreviewTexture(blockIds[i]);
-                    ImTextureID texId = previewTex ? (ImTextureID)(intptr_t)previewTex : texAtlas;
-                    ImVec2 uv0, uv1;
-
-                    if (previewTex) {
-                        uv0 = ImVec2(0.0f, 1.0f);
-                        uv1 = ImVec2(1.0f, 0.0f);
-                    } else {
-                        const auto* blockInfo = BlockDB::getBlockInfo(blockIds[i]);
-                        int tileX = static_cast<int>(blockInfo->textureCoords[0].x);
-                        int tileY = static_cast<int>(blockInfo->textureCoords[0].y);
-                        uv0 = ImVec2((tileX * 16) / 256.0f, ((16 - tileY) * 16) / 256.0f);
-                        uv1 = ImVec2(((tileX + 1) * 16) / 256.0f, ((15 - tileY) * 16) / 256.0f);
-                    }
-
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.13f, 0.15f, 0.20f, 1.0f));
-                    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.20f, 0.51f, 0.83f, 1.0f));
-                    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.20f, 0.51f, 0.83f, 1.0f));
-                    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.25f, 0.30f, 0.42f, 1.0f));
-                    
-
-                    ImGui::ImageButton(blockItems[i], texId, ImVec2(slotSize, slotSize), uv0, uv1);
-                    
-                    if (ImGui::IsItemActivated()){
-                        setHotbarBlock(selectedHotbarIndex, blockIds[i]);
-                        setSelectedBlockType(blockIds[i]);
-                    }
-
-                    ImGui::PopStyleColor(4);
-
-                    if (ImGui::IsItemHovered()) {
-                        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 6.0f));
-                        ImGui::BeginTooltip();
-                        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-                        ImGui::TextUnformatted(blockItems[i]);
-                        ImGui::PopStyleColor();
-                        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.65f, 0.65f, 0.70f, 1.0f));
-                        ImGui::Text("ID: %d", blockIds[i]);
-                        ImGui::PopStyleColor();
-                        ImGui::EndTooltip();
-                        ImGui::PopStyleVar();
-                    }
-
-                    if ((n % itemsPerRow) != (itemsPerRow - 1) && n + 1 < indices.size())
-                        ImGui::SameLine();
-                }
-                ImGui::PopStyleVar(4);
-
-                {
-                    const float totalSlotW = slotSize + slotPad * 2.0f;
-                    const float rowW = itemsPerRow * totalSlotW + (itemsPerRow - 1) * slotGap;
-                    const float availW = ImGui::GetContentRegionAvail().x;
-                    const float offsetX = std::max(0.0f, (availW - rowW) * 0.5f);
-                    ImGui::Unindent(offsetX);
-                }
-
-                ImGui::EndChild();
-                ImGui::PopStyleVar(1); 
-                ImGui::PopStyleColor(4);
-                ImGui::EndTabItem();
-            }
+    std::vector<int> leftTabs;
+    std::vector<int> rightTabs;
+    for (int t = 0; t < static_cast<int>(visibleTabs.size()); ++t) {
+        if (visibleTabs[t]->alignRight) {
+            rightTabs.push_back(t);
+        } else {
+            leftTabs.push_back(t);
         }
-        ImGui::EndTabBar();
     }
 
-    ImGui::PopStyleVar(1);
-    ImGui::PopStyleColor(4);
+    bool anyTabHovered = false;
+    auto renderTabButton = [&](int tabIdx, float tabX) {
+        const InventoryTab* tab = visibleTabs[tabIdx];
+        const bool isActive = (tabIdx == activeInventoryTab);
+        const ImVec2 size(tabW, tabH - 6.0f);
+        const ImVec2 tMin(tabX, winPos.y);
+
+        ImGui::SetCursorScreenPos(tMin);
+        ImGui::PushID(tabIdx);
+        const bool clicked = drawStyledButton(" ", size, isActive ? MenuButtonTone::Primary : MenuButtonTone::Neutral);
+        const bool hovered = ImGui::IsItemHovered();
+        const float press = ImGui::IsItemActive() ? 2.0f : 0.0f;
+        ImGui::PopID();
+        if (hovered) anyTabHovered = true;
+
+        const float iconSize = 36.0f;
+        ImVec2 iconMin(tMin.x + (tabW - iconSize) * 0.5f, tMin.y + (size.y - 4.0f - iconSize) * 0.5f + press);
+        ImVec2 iconMax(iconMin.x + iconSize, iconMin.y + iconSize);
+        if (tab->isSearch && tab->iconBlockId == 0) {
+            ImVec2 center((iconMin.x + iconMax.x) * 0.5f, (iconMin.y + iconMax.y) * 0.5f);
+            drawSearchGlyph(drawList, center, 13.0f, IM_COL32(240, 242, 248, 255));
+        } else if (tab->iconBlockId != 0) {
+            drawBlockIconAt(drawList, tab->iconBlockId, iconMin, iconMax);
+        }
+
+        if (clicked) {
+            activeInventoryTab = tabIdx;
+            inventoryScrollRow = 0;
+            if (tab->isSearch) focusInventorySearch = true;
+        }
+
+        if (hovered && heldBlockId == 0) {
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 5.0f));
+            ImGui::BeginTooltip();
+            ImGui::TextUnformatted(tab->name.c_str());
+            ImGui::EndTooltip();
+            ImGui::PopStyleVar();
+        }
+    };
+
+    const int rightCount = static_cast<int>(rightTabs.size());
+    const int leftCount = static_cast<int>(leftTabs.size());
+    const float rightW = rightCount > 0 ? rightCount * (tabW + tabGap) + 8.0f : 0.0f;
+    const float leftW = panelW - padX * 2.0f - rightW;
+    const float arrowW = 30.0f;
+
+    const bool paged = leftCount * (tabW + tabGap) - tabGap > leftW;
+    int perPage = std::max(1, leftCount);
+    if (paged) {
+        perPage = std::max(1, static_cast<int>((leftW - 2.0f * (arrowW + tabGap) + tabGap) / (tabW + tabGap)));
+    }
+    const int pageCount = std::max(1, (leftCount + perPage - 1) / perPage);
+
+    static int tabPage = 0;
+    static int lastActiveTab = -1;
+    if (!prevInventoryOpen || lastActiveTab != activeInventoryTab) {
+        for (int i = 0; i < leftCount; ++i) {
+            if (leftTabs[i] == activeInventoryTab) tabPage = i / perPage;
+        }
+    }
+    tabPage = std::clamp(tabPage, 0, pageCount - 1);
+
+    float curTabX = panelMin.x + padX;
+    auto renderArrow = [&](const char* label, float x, int step) {
+        const bool enabled = tabPage + step >= 0 && tabPage + step < pageCount;
+        const ImVec2 aMin(x, winPos.y);
+        const ImVec2 size(arrowW, tabH - 6.0f);
+        ImGui::SetCursorScreenPos(aMin);
+        const bool clicked = drawStyledButton(label, size);
+        if (ImGui::IsItemHovered()) {
+            anyTabHovered = true;
+            ImGui::SetTooltip("Page %d / %d", tabPage + 1, pageCount);
+        }
+        if (!enabled) {
+            drawList->AddRectFilled(aMin, ImVec2(aMin.x + size.x, aMin.y + size.y), IM_COL32(0, 0, 0, 140));
+        } else if (clicked) {
+            tabPage += step;
+        }
+    };
+
+    if (paged) {
+        renderArrow("<", curTabX, -1);
+        curTabX += arrowW + tabGap;
+    }
+
+    const int first = tabPage * perPage;
+    for (int i = first; i < std::min(leftCount, first + perPage); ++i) {
+        renderTabButton(leftTabs[i], curTabX + (i - first) * (tabW + tabGap));
+    }
+
+    if (paged) {
+        renderArrow(">", curTabX + perPage * (tabW + tabGap), 1);
+
+        const ImVec2 stripMax(panelMin.x + padX + leftW, panelMin.y);
+        if (io.MouseWheel != 0.0f && ImGui::IsMouseHoveringRect(ImVec2(panelMin.x, winPos.y), stripMax, false)) {
+            tabPage = std::clamp(tabPage + (io.MouseWheel < 0.0f ? 1 : -1), 0, pageCount - 1);
+        }
+    }
+
+    float curRightTabX = panelMax.x - padX - tabW;
+    for (auto it = rightTabs.rbegin(); it != rightTabs.rend(); ++it) {
+        renderTabButton(*it, curRightTabX);
+        curRightTabX -= (tabW + tabGap);
+    }
+    lastActiveTab = activeInventoryTab;
+
+    currentTab = visibleTabs[activeInventoryTab];
+
+    // Header row
+    const float contentX = panelMin.x + padX;
+    const float headerY = panelMin.y + padY;
+    ImVec2 titleSize = ImGui::CalcTextSize(currentTab->name.c_str());
+    drawList->AddText(
+        ImVec2(contentX, headerY + (headerH - titleSize.y) * 0.5f),
+        IM_COL32(235, 238, 245, 255),
+        currentTab->name.c_str()
+    );
+
+    if (currentTab->isSearch) {
+        const float searchW = 240.0f;
+        const float searchX = panelMax.x - padX - searchW;
+        ImGui::SetCursorScreenPos(ImVec2(searchX, headerY + 1.0f));
+
+        pushMenuInputStyle(searchW);
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 4.0f));
+
+        if (focusInventorySearch) {
+            ImGui::SetKeyboardFocusHere();
+            focusInventorySearch = false;
+        }
+        if (ImGui::InputTextWithHint("##InventorySearch", "Search blocks...", inventorySearchBuf, sizeof(inventorySearchBuf))) {
+            inventoryScrollRow = 0;
+        }
+
+        ImGui::PopStyleVar();
+        popMenuInputStyle(true);
+    }
+
+    std::vector<uint16_t> displayedBlocks;
+    if (currentTab->isSearch) {
+        std::string query(inventorySearchBuf);
+        std::transform(query.begin(), query.end(), query.begin(), [](unsigned char c) {
+            return static_cast<char>(std::tolower(c));
+        });
+
+        for (uint16_t id : BlockDB::getRegisteredBlockIDs()) {
+            if (id == 0) continue;
+            const auto* info = BlockDB::getBlockInfo(id);
+            if (!info) continue;
+            if (info->tabName == "Internal" && !showInternal) continue;
+
+            if (query.empty()) {
+                displayedBlocks.push_back(id);
+                continue;
+            }
+
+            std::string nameLower = info->name;
+            std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), [](unsigned char c) {
+                return static_cast<char>(std::tolower(c));
+            });
+            std::string keyLower = info->key;
+            std::transform(keyLower.begin(), keyLower.end(), keyLower.begin(), [](unsigned char c) {
+                return static_cast<char>(std::tolower(c));
+            });
+            std::string idStr = std::to_string(id);
+
+            if (nameLower.find(query) != std::string::npos ||
+                keyLower.find(query) != std::string::npos ||
+                idStr.find(query) != std::string::npos) {
+                displayedBlocks.push_back(id);
+            }
+        }
+    } else {
+        displayedBlocks = currentTab->blocks;
+    }
+
+    const int totalRows = (static_cast<int>(displayedBlocks.size()) + itemsPerRow - 1) / itemsPerRow;
+    const int maxScrollRow = std::max(0, totalRows - visibleRows);
+    inventoryScrollRow = std::clamp(inventoryScrollRow, 0, maxScrollRow);
+
+    const float gridStartX = contentX;
+    const float gridStartY = headerY + headerH + headerGap;
+    const ImVec2 gridMin(gridStartX, gridStartY);
+    const ImVec2 gridMax(gridStartX + gridW, gridStartY + gridH);
+
+    if (maxScrollRow > 0 && ImGui::IsMouseHoveringRect(gridMin, gridMax, false)) {
+        if (io.MouseWheel > 0.0f) {
+            inventoryScrollRow = std::max(0, inventoryScrollRow - 1);
+        } else if (io.MouseWheel < 0.0f) {
+            inventoryScrollRow = std::min(maxScrollRow, inventoryScrollRow + 1);
+        }
+    }
+
+    uint16_t hoveredCatalogBlockId = 0;
+    uint16_t tooltipBlockId = 0;
+    int hoveredHotbarSlot = -1;
+
+    for (int row = 0; row < visibleRows; ++row) {
+        for (int col = 0; col < itemsPerRow; ++col) {
+            int itemIndex = (inventoryScrollRow + row) * itemsPerRow + col;
+            uint16_t blockId = (itemIndex < static_cast<int>(displayedBlocks.size())) ? displayedBlocks[itemIndex] : 0;
+
+            float sx = gridStartX + col * (slotSize + slotGap);
+            float sy = gridStartY + row * (slotSize + slotGap);
+            ImVec2 rMin(sx, sy);
+            ImVec2 rMax(sx + slotSize, sy + slotSize);
+
+            ImGui::SetCursorScreenPos(rMin);
+            std::string slotId = "##cat_slot_" + std::to_string(row * itemsPerRow + col);
+            ImGui::InvisibleButton(slotId.c_str(), ImVec2(slotSize, slotSize));
+            bool hovered = ImGui::IsItemHovered();
+
+            drawInventorySlotFrame(drawList, rMin, rMax, false, false);
+            if (blockId != 0) {
+                drawBlockIconAt(drawList, blockId, ImVec2(rMin.x + iconPad, rMin.y + iconPad), ImVec2(rMax.x - iconPad, rMax.y - iconPad));
+            }
+            if (hovered) {
+                drawList->AddRectFilled(ImVec2(rMin.x + 1.0f, rMin.y + 1.0f), ImVec2(rMax.x - 1.0f, rMax.y - 1.0f), IM_COL32(255, 255, 255, 42));
+                drawList->AddRect(rMin, rMax, IM_COL32(120, 185, 255, 220), 0.0f, 0, 1.0f);
+                hoveredCatalogBlockId = blockId;
+                if (blockId != 0) {
+                    tooltipBlockId = blockId;
+                }
+            }
+
+            if (hovered) {
+                bool leftClick = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+                bool rightClick = ImGui::IsMouseClicked(ImGuiMouseButton_Right);
+                bool middleClick = ImGui::IsMouseClicked(ImGuiMouseButton_Middle);
+
+                if (blockId != 0) {
+                    if (leftClick) {
+                        if (io.KeyShift) {
+                            // Shift+Click: put into first empty hotbar slot, or active slot if full
+                            int targetSlot = -1;
+                            for (int h = 0; h < static_cast<int>(hotbarBlocks.size()); ++h) {
+                                if (hotbarBlocks[h] == 0) {
+                                    targetSlot = h;
+                                    break;
+                                }
+                            }
+                            if (targetSlot == -1) {
+                                targetSlot = selectedHotbarIndex;
+                            }
+                            setHotbarBlock(targetSlot, blockId);
+                        } else {
+                            heldBlockId = blockId;
+                        }
+                    } else if (rightClick) {
+                        if (heldBlockId != 0) {
+                            heldBlockId = 0;
+                        } else {
+                            heldBlockId = blockId;
+                        }
+                    } else if (middleClick) {
+                        heldBlockId = blockId;
+                    }
+                } else {
+                    // Clicking an empty catalog slot clears held block
+                    if (leftClick || rightClick) {
+                        heldBlockId = 0;
+                    }
+                }
+            }
+        }
+    }
+
+    // Scrollbar
+    static bool draggingScrollbar = false;
+    const float rightColX = gridStartX + gridW + colGap;
+    const float scrollTrackX = rightColX + (rightColW - scrollbarW) * 0.5f;
+    const ImVec2 trackMin(scrollTrackX, gridStartY);
+    const ImVec2 trackMax(scrollTrackX + scrollbarW, gridStartY + gridH);
+
+    drawList->AddRectFilled(trackMin, trackMax, IM_COL32(10, 12, 16, 255));
+    drawList->AddRect(trackMin, trackMax, IM_COL32(43, 48, 64, 255), 0.0f, 0, 1.0f);
+
+    ImGui::SetCursorScreenPos(trackMin);
+    ImGui::InvisibleButton("##inv_scrollbar", ImVec2(scrollbarW, gridH));
+    bool scrollTrackHovered = ImGui::IsItemHovered();
+    if (ImGui::IsItemActive() && maxScrollRow > 0) {
+        draggingScrollbar = true;
+    }
+    if (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+        draggingScrollbar = false;
+    }
+
+    const float thumbMinH = 28.0f;
+    float thumbH = (totalRows > visibleRows)
+        ? std::max(thumbMinH, gridH * (static_cast<float>(visibleRows) / static_cast<float>(totalRows)))
+        : (gridH - 4.0f);
+    float travelH = std::max(1.0f, (gridH - 4.0f) - thumbH);
+
+    if (draggingScrollbar && maxScrollRow > 0) {
+        float relY = (io.MousePos.y - (trackMin.y + 2.0f + thumbH * 0.5f)) / travelH;
+        relY = std::clamp(relY, 0.0f, 1.0f);
+        inventoryScrollRow = static_cast<int>(std::round(relY * static_cast<float>(maxScrollRow)));
+    }
+
+    float thumbRatio = (maxScrollRow > 0) ? (static_cast<float>(inventoryScrollRow) / static_cast<float>(maxScrollRow)) : 0.0f;
+    float thumbY = trackMin.y + 2.0f + thumbRatio * travelH;
+    ImVec2 thumbMin(trackMin.x + 2.0f, thumbY);
+    ImVec2 thumbMax(trackMax.x - 2.0f, thumbY + thumbH);
+    ImU32 thumbCol = (maxScrollRow == 0) ? IM_COL32(36, 40, 52, 200) : ((draggingScrollbar || scrollTrackHovered) ? IM_COL32(255, 255, 255, 204) : IM_COL32(217, 217, 217, 178));
+    drawList->AddRectFilled(thumbMin, thumbMax, thumbCol);
+
+    const float dividerY = gridStartY + gridH + dividerGap * 0.5f;
+    drawList->AddLine(
+        ImVec2(gridStartX, dividerY),
+        ImVec2(rightColX + rightColW, dividerY),
+        IM_COL32(43, 46, 61, 255),
+        1.0f
+    );
+
+    // Player Hotbar Row
+    const float hotbarY = gridStartY + gridH + dividerGap;
+    for (int i = 0; i < static_cast<int>(hotbarBlocks.size()); ++i) {
+        uint16_t blockId = hotbarBlocks[i];
+        float sx = gridStartX + i * (slotSize + slotGap);
+        ImVec2 rMin(sx, hotbarY);
+        ImVec2 rMax(sx + slotSize, hotbarY + slotSize);
+
+        ImGui::SetCursorScreenPos(rMin);
+        std::string slotId = "##inv_hotbar_" + std::to_string(i);
+        ImGui::InvisibleButton(slotId.c_str(), ImVec2(slotSize, slotSize));
+        bool hovered = ImGui::IsItemHovered();
+        bool isSelected = (i == selectedHotbarIndex);
+
+        drawInventorySlotFrame(drawList, rMin, rMax, isSelected, false);
+        if (blockId != 0) {
+            drawBlockIconAt(drawList, blockId, ImVec2(rMin.x + iconPad, rMin.y + iconPad), ImVec2(rMax.x - iconPad, rMax.y - iconPad));
+        }
+
+        char numBuf[4];
+        snprintf(numBuf, sizeof(numBuf), "%d", (i + 1) % 10);
+        ImVec2 numPos(rMin.x + 4.0f, rMin.y + 2.0f);
+        drawList->AddText(ImVec2(numPos.x + 1.0f, numPos.y + 1.0f), IM_COL32(0, 0, 0, 180), numBuf);
+        drawList->AddText(numPos, IM_COL32(220, 224, 232, 190), numBuf);
+
+        if (hovered) {
+            drawList->AddRectFilled(ImVec2(rMin.x + 1.0f, rMin.y + 1.0f), ImVec2(rMax.x - 1.0f, rMax.y - 1.0f), IM_COL32(255, 255, 255, 42));
+            drawList->AddRect(rMin, rMax, IM_COL32(120, 185, 255, 220), 0.0f, 0, 1.0f);
+            hoveredHotbarSlot = i;
+            if (blockId != 0) {
+                tooltipBlockId = blockId;
+            }
+
+            bool leftClick = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+            bool rightClick = ImGui::IsMouseClicked(ImGuiMouseButton_Right);
+            bool middleClick = ImGui::IsMouseClicked(ImGuiMouseButton_Middle);
+
+            if (leftClick) {
+                if (io.KeyShift) {
+                    setHotbarBlock(i, 0);
+                } else if (heldBlockId != 0 && heldBlockId == blockId) {
+                    heldBlockId = 0;
+                } else {
+                    uint16_t prev = blockId;
+                    setHotbarBlock(i, heldBlockId);
+                    heldBlockId = prev;
+                }
+            } else if (rightClick) {
+                if (heldBlockId != 0) {
+                    setHotbarBlock(i, heldBlockId);
+                } else if (blockId != 0) {
+                    heldBlockId = blockId;
+                }
+            } else if (middleClick && blockId != 0) {
+                heldBlockId = blockId;
+            }
+        }
+    }
+
+    // Destroy Item
+    bool trashHovered = false;
+    {
+        ImVec2 rMin(rightColX, hotbarY);
+        ImVec2 rMax(rightColX + rightColW, hotbarY + slotSize);
+
+        ImGui::SetCursorScreenPos(rMin);
+        ImGui::PushID("inv_trash");
+        drawStyledButton(" ", ImVec2(rightColW, slotSize), MenuButtonTone::Danger);
+        trashHovered = ImGui::IsItemHovered();
+        ImGui::PopID();
+
+        ImVec2 center((rMin.x + rMax.x) * 0.5f, (rMin.y + rMax.y) * 0.5f - 2.0f);
+        drawTrashGlyph(drawList, center, 8.0f, IM_COL32(240, 242, 248, 255));
+
+        if (trashHovered) {
+            if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                if (io.KeyShift) {
+                    for (int h = 0; h < static_cast<int>(hotbarBlocks.size()); ++h) {
+                        setHotbarBlock(h, 0);
+                    }
+                }
+                heldBlockId = 0;
+            } else if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+                heldBlockId = 0;
+            }
+
+            if (heldBlockId == 0) {
+                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 6.0f));
+                ImGui::BeginTooltip();
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.45f, 0.45f, 1.0f));
+                ImGui::TextUnformatted("Destroy Item");
+                ImGui::PopStyleColor();
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.65f, 0.65f, 0.70f, 1.0f));
+                ImGui::TextUnformatted("Shift+Click to clear hotbar");
+                ImGui::PopStyleColor();
+                ImGui::EndTooltip();
+                ImGui::PopStyleVar();
+            }
+        }
+    }
+
+    if (!io.WantTextInput) {
+        for (int k = 0; k < 9; ++k) {
+            ImGuiKey key = static_cast<ImGuiKey>(ImGuiKey_1 + k);
+            if (ImGui::IsKeyPressed(key, false)) {
+                if (hoveredCatalogBlockId != 0) {
+                    setHotbarBlock(k, hoveredCatalogBlockId);
+                } else if (hoveredHotbarSlot >= 0) {
+                    uint16_t a = hotbarBlocks[hoveredHotbarSlot];
+                    uint16_t b = hotbarBlocks[k];
+                    setHotbarBlock(hoveredHotbarSlot, b);
+                    setHotbarBlock(k, a);
+                } else {
+                    selectedHotbarIndex = k;
+                    setSelectedBlockType(hotbarBlocks[k]);
+                }
+            }
+        }
+    }
+
+    // Clicking outside inventory removes the held block
+    if (heldBlockId != 0 && !draggingScrollbar && !anyTabHovered && !ImGui::IsMouseHoveringRect(panelMin, panelMax, false)) {
+        if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+            heldBlockId = 0;
+        }
+    }
+
+    // Tooltip when cursor is empty
+    if (heldBlockId == 0 && tooltipBlockId != 0 && !trashHovered) {
+        drawBlockTooltip(tooltipBlockId);
+    }
+
     ImGui::End();
     ImGui::PopStyleVar(3);
     ImGui::PopStyleColor(2);
+
+    if (heldBlockId != 0) {
+        ImDrawList* fg = ImGui::GetForegroundDrawList();
+        const float cursorIconSize = 44.0f;
+        ImVec2 cMin(io.MousePos.x - cursorIconSize * 0.5f, io.MousePos.y - cursorIconSize * 0.5f);
+        ImVec2 cMax(cMin.x + cursorIconSize, cMin.y + cursorIconSize);
+        drawBlockIconAt(fg, heldBlockId, cMin, cMax);
+    }
 }
 
 void ImGuiOverlay::renderHotbar() {
@@ -1217,9 +1747,11 @@ void ImGuiOverlay::renderHotbar() {
     if (selectedHotbarIndex != lastSelectedHotbarIndex || hotbarBlocks[selectedHotbarIndex] != lastSelectedBlockId) {
         lastSelectedHotbarIndex = selectedHotbarIndex;
         lastSelectedBlockId = hotbarBlocks[selectedHotbarIndex];
-        const auto* blockInfo = BlockDB::getBlockInfo(lastSelectedBlockId);
-        if (blockInfo) {
-            showMessage(blockInfo->name, ImVec4(1.0f, 1.0f, 1.0f, 1.0f), 1.5f);
+        if (lastSelectedBlockId != 0) {
+            const auto* blockInfo = BlockDB::getBlockInfo(lastSelectedBlockId);
+            if (blockInfo) {
+                showMessage(blockInfo->name, ImVec4(1.0f, 1.0f, 1.0f, 1.0f), 1.5f);
+            }
         }
     }
 
@@ -1249,24 +1781,8 @@ void ImGuiOverlay::renderHotbar() {
 
     for (size_t i = 0; i < hotbarBlocks.size(); i++) {
         uint16_t blockId = hotbarBlocks[i];
-        const auto* blockInfo = BlockDB::getBlockInfo(blockId);
-        if (!blockInfo) continue;
+        bool isSelected = (i == static_cast<size_t>(selectedHotbarIndex));
 
-        GLuint previewTex = BlockPreviewRenderer::getPreviewTexture(blockId);
-        ImTextureID texId = previewTex ? (ImTextureID)(intptr_t)previewTex : texAtlas;
-        ImVec2 uv0, uv1;
-
-        if (previewTex) {
-            uv0 = ImVec2(0.0f, 1.0f);
-            uv1 = ImVec2(1.0f, 0.0f);
-        } else {
-            int tileX = static_cast<int>(blockInfo->textureCoords[0].x);
-            int tileY = static_cast<int>(blockInfo->textureCoords[0].y);
-            uv0 = ImVec2((tileX * 16) / 256.0f, ((16 - tileY) * 16) / 256.0f);
-            uv1 = ImVec2(((tileX + 1) * 16) / 256.0f, ((15 - tileY) * 16) / 256.0f);
-        }
-
-        bool isSelected = (i == selectedHotbarIndex);
         if (isSelected) {
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.40f, 0.68f, 1.0f));
             ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.15f, 0.40f, 0.68f, 1.0f));
@@ -1280,7 +1796,14 @@ void ImGuiOverlay::renderHotbar() {
         }
 
         std::string buttonLabel = "##hotbar_" + std::to_string(i);
-        ImGui::ImageButton(buttonLabel.c_str(), texId, ImVec2(slotSize, slotSize), uv0, uv1);
+        if (blockId != 0) {
+            ImTextureID texId;
+            ImVec2 uv0, uv1;
+            getBlockIconUV(blockId, texId, uv0, uv1);
+            ImGui::ImageButton(buttonLabel.c_str(), texId, ImVec2(slotSize, slotSize), uv0, uv1);
+        } else {
+            ImGui::Button(buttonLabel.c_str(), ImVec2(totalSlotW, totalSlotW));
+        }
         ImGui::PopStyleColor(4);
 
         ImVec2 rMin = ImGui::GetItemRectMin();
@@ -1291,7 +1814,6 @@ void ImGuiOverlay::renderHotbar() {
         drawList->AddText(numPos, IM_COL32(220, 224, 232, 200), numBuf);
 
         if (isSelected) {
-            ImVec2 rMin = ImGui::GetItemRectMin();
             ImVec2 rMax = ImGui::GetItemRectMax();
             drawList->AddRect(rMin, rMax, IM_COL32(52, 132, 211, 255), 2.0f, 0, 2.0f);
         }

@@ -8,6 +8,7 @@
 #include <unordered_map>
 #include "../core/camera.hpp"
 #include "../core/saveManager.hpp"
+#include "../world/inventoryDB.hpp"
 #include "blockPreviewRenderer.hpp"
 
 class Renderer;
@@ -61,7 +62,14 @@ public:
     
     bool prevPauseMenuOpen = false;
     bool prevConsoleOpen = false;
+    bool prevInventoryOpen = false;
     int consoleFocusDelayFrames = 0;
+
+    uint16_t heldBlockId = 0;
+    int activeInventoryTab = 0;
+    int inventoryScrollRow = 0;
+    char inventorySearchBuf[128] = "";
+    bool focusInventorySearch = false;
 
     char worldNameBuf[64] = "New World";
     char worldSeedBuf[32] = "";

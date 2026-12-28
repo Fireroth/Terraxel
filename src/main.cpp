@@ -20,6 +20,7 @@
 #include "world/biomeDB.hpp"
 #include "world/structureDB.hpp"
 #include "world/worldPresetsDB.hpp"
+#include "world/inventoryDB.hpp"
 #include "core/logger.hpp"
 
 GLFWwindow* g_currentGLFWwindow = nullptr;
@@ -61,6 +62,7 @@ int main() {
     ModelDB::init();
     StructureDB::init();
     WorldPresetsDB::init();
+    InventoryDB::init();
     
     Camera camera(
         glm::vec3(0.5f, 70.0f, 0.5f),  // Position

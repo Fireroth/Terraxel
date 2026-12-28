@@ -41,7 +41,11 @@ void setSelectedBlockType(uint16_t type) {
 }
 
 void setHotbarBlock(int index, uint16_t type) {
+    if (index < 0 || index >= static_cast<int>(hotbarBlocks.size())) return;
     hotbarBlocks[index] = type;
+    if (index == selectedHotbarIndex) {
+        selectedBlockType = type;
+    }
 }
 
 const std::array<uint16_t, 9>& getHotbarBlocks() {
@@ -93,7 +97,7 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
     if (pauseMenuOpen) return;
     if (consoleOpen && ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse) return;
-    if (inventoryOpen && ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse) return;
+    if (inventoryOpen) return;
     const int hotbarSize = 9;
 
     if (yoffset < 0) {
@@ -114,7 +118,7 @@ void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
         }
     }
     if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS) {
-        if (g_camera && g_world) {
+        if (g_camera && g_world && selectedBlockType != 0) {
             placeBreakBlockOnClick(g_world, *g_camera, 'p', selectedBlockType);
         }
     }
@@ -235,6 +239,8 @@ void processInput(GLFWwindow* window, Camera& camera, float deltaTime, float spe
     hotbarTogglePressedLastFrame = hotbarTogglePressedThisFrame;
 
     if (!ingoreInput) { // True if console is opened
+        bool imguiTyping = ImGui::GetCurrentContext() && ImGui::GetIO().WantTextInput;
+        if (imguiTyping) return;
 
         bool crouchPressed = glfwGetKey(window, g_controls.crouchDown) == GLFW_PRESS;
         if (!flyMode && !camera.isInLiquidCached()) {
@@ -345,11 +351,13 @@ void processInput(GLFWwindow* window, Camera& camera, float deltaTime, float spe
         }
         inventoryPressedLastFrame = inventoryPressedThisFrame;
 
-        // Block selection with number keys 1-9
-        for (int i = 1; i <= 9; i++) {
-            if (glfwGetKey(window, GLFW_KEY_1 + (i - 1)) == GLFW_PRESS) {
-                selectedBlockType = hotbarBlocks[i - 1];
-                selectedHotbarIndex = i - 1;
+        // Block selection with number keys 1-9 (handled by inventory UI when inventory is open)
+        if (!inventoryOpen) {
+            for (int i = 1; i <= 9; i++) {
+                if (glfwGetKey(window, GLFW_KEY_1 + (i - 1)) == GLFW_PRESS) {
+                    selectedBlockType = hotbarBlocks[i - 1];
+                    selectedHotbarIndex = i - 1;
+                }
             }
         }
 

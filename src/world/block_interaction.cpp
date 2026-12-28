@@ -216,6 +216,7 @@ void placeBreakBlockOnClick(World* world, const Camera& camera, char action, uin
         z = hit.hitBlockPos.z;
     }
     else if (action == 'p') {
+        if (blockType == 0) return;
         if (hit.hit) {
             int placeY = hit.hitBlockPos.y + hit.faceNormal.y;
             if (placeY < 0 || placeY >= Chunk::chunkHeight) {

@@ -1,0 +1,41 @@
+{
+    "tabs": [
+        {
+            "id": "blocks",
+            "name": "Blocks",
+            "icon": 1
+        },
+        {
+            "id": "slabs",
+            "name": "Slabs",
+            "icon": 13
+        },
+        {
+            "id": "plants",
+            "name": "Plants",
+            "icon": 20
+        },
+        {
+            "id": "liquids",
+            "name": "Liquids",
+            "icon": 9
+        },
+        {
+            "id": "colors",
+            "name": "Colors",
+            "icon": 90
+        },
+        {
+            "id": "internal",
+            "name": "Internal",
+            "icon": 44,
+            "internal": true
+        },
+        {
+            "id": "search",
+            "name": "Search Blocks",
+            "type": "search",
+            "align": "right"
+        }
+    ]
+}
