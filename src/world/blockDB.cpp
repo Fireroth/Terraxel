@@ -178,6 +178,23 @@ void BlockDB::init() {
 
     blockData[65000] = fallbackBlock;
 
+    BlockInfo structureAir;
+    for (int t = 0; t < 6; t++) {
+        structureAir.textureCoords[t] = glm::vec2(0.0f, 3.0f);
+    }
+    structureAir.transparent = false;
+    structureAir.translucent = false;
+    structureAir.liquid = false;
+    structureAir.drag = 0.0f;
+    structureAir.key = "structure_air";
+    structureAir.name = "Structure Air";
+    structureAir.modelName = "cube";
+    structureAir.renderFacesInBetween = false;
+    structureAir.tabName = "Internal";
+    structureAir.lightEmission = 0;
+
+    blockData[65001] = structureAir;
+
     registeredBlockIDs.clear();
     for (int i = 0; i < 65536; i++) {
         auto iterator = blockData.find(static_cast<uint16_t>(i));

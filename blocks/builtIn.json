@@ -551,15 +551,15 @@
         "tabName": "Slabs"
     },
 
-    "structure_air": {
+    "bookshelf": {
         "id": 44,
-        "textures": [[0,3],[0,3],[0,3],[0,3],[0,3],[0,3]],
+        "textures": [[10,6],[10,6],[10,6],[10,6],[6,1],[6,1]],
         "transparent": false,
         "liquid": false,
-        "name": "Structure Air",
+        "name": "Bookshelf",
         "model": "cube",
         "renderFacesInBetween": false,
-        "tabName": "Internal"
+        "tabName": "Blocks"
     },
 
     "sand_slab": {

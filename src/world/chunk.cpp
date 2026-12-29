@@ -155,7 +155,7 @@ void Chunk::placeStructure(const Structure& structure, int baseX, int baseY, int
 
                 if (blockType == 0) 
                     continue;
-                if (blockType == 44) { // Structure air block
+                if (blockType == 65001) { // Structure air block
                     blockType = 0;
                 } else if (BlockDB::getBlockInfo(blockType) == nullptr) {
                     blockType = 65000;
@@ -205,7 +205,7 @@ void Chunk::placeStructure(const Structure& structure, int baseX, int baseY, int
                 uint8_t chance = fillCode / 100000;
                 uint16_t fillBlockType = fillCode % 100000;
 
-                if (fillBlockType == 0 || fillBlockType == 44) 
+                if (fillBlockType == 0 || fillBlockType == 65001) 
                     continue;
                 if (BlockDB::getBlockInfo(fillBlockType) == nullptr) {
                     fillBlockType = 65000;

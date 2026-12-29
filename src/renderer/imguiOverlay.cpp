@@ -30,6 +30,37 @@ ImTextureID ImGuiOverlay::uiAtlas;
 
 static char inputBuffer[256] = "";
 static bool scrollToBottom = false;
+static std::vector<std::string> consoleCommandHistory;
+static int consoleHistoryPosition = -1;
+static std::string consoleHistoryDraft;
+
+static int consoleHistoryCallback(ImGuiInputTextCallbackData* data) {
+    if (data->EventKey == ImGuiKey_UpArrow) {
+        if (consoleCommandHistory.empty()) return 0;
+
+        if (consoleHistoryPosition == -1) {
+            consoleHistoryDraft = data->Buf;
+            consoleHistoryPosition = static_cast<int>(consoleCommandHistory.size()) - 1;
+        } else if (consoleHistoryPosition > 0) {
+            consoleHistoryPosition--;
+        }
+    } else if (data->EventKey == ImGuiKey_DownArrow) {
+        if (consoleHistoryPosition == -1) return 0;
+
+        if (consoleHistoryPosition < static_cast<int>(consoleCommandHistory.size()) - 1) {
+            consoleHistoryPosition++;
+        } else {
+            consoleHistoryPosition = -1;
+        }
+    } else {
+        return 0;
+    }
+
+    const std::string& command = (consoleHistoryPosition == -1) ? consoleHistoryDraft : consoleCommandHistory[consoleHistoryPosition];
+    data->DeleteChars(0, data->BufTextLen);
+    data->InsertChars(0, command.c_str());
+    return 0;
+}
 
 struct TemporaryMessage {
     std::string text;
@@ -1871,11 +1902,20 @@ void ImGuiOverlay::renderConsole(Camera& camera, World* world, Renderer* rendere
         }
     }
 
-    bool enterPressed = ImGui::InputText("##ConsoleInput", inputBuffer, IM_ARRAYSIZE(inputBuffer), ImGuiInputTextFlags_EnterReturnsTrue);
+    bool enterPressed = ImGui::InputText("##ConsoleInput", inputBuffer, IM_ARRAYSIZE(inputBuffer), ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackHistory, consoleHistoryCallback);
 
     if (enterPressed) {
         std::string input(inputBuffer);
         if (!input.empty()) {
+            if (consoleCommandHistory.empty() || consoleCommandHistory.back() != input) {
+                if (consoleCommandHistory.size() == 50) {
+                    consoleCommandHistory.erase(consoleCommandHistory.begin());
+                }
+                consoleCommandHistory.push_back(input);
+            }
+            consoleHistoryPosition = -1;
+            consoleHistoryDraft.clear();
+
             Console::execute(input, camera, world, renderer);
             inputBuffer[0] = '\0';
             scrollToBottom = true;

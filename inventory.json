@@ -8,12 +8,12 @@
         {
             "id": "slabs",
             "name": "Slabs",
-            "icon": 13
+            "icon": 15
         },
         {
             "id": "plants",
             "name": "Plants",
-            "icon": 20
+            "icon": 34
         },
         {
             "id": "liquids",
@@ -28,7 +28,7 @@
         {
             "id": "internal",
             "name": "Internal",
-            "icon": 44,
+            "icon": 65000,
             "internal": true
         },
         {
