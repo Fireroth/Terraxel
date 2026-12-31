@@ -5,7 +5,7 @@
 #include <future>
 #include <glad/glad.h>
 #include <glm/glm.hpp>
-#include "../world/biomeDB.hpp"
+#include "../loader/biomeDB.hpp"
 
 struct CloudVertex {
     float x, y, z;

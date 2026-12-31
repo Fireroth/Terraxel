@@ -7,7 +7,7 @@
 #include "../world/world.hpp"
 #include "../world/chunk.hpp"
 #include "../core/camera.hpp"
-#include "../world/blockDB.hpp"
+#include "../loader/blockDB.hpp"
 #include "imguiOverlay.hpp"
 #include "renderer.hpp"
 #include "../world/block_interaction.hpp"
@@ -16,8 +16,8 @@
 #include "../core/controls.hpp"
 #include "../core/window.hpp"
 #include "../core/saveManager.hpp"
-#include "../world/worldPresetsDB.hpp"
-#include "../world/inventoryDB.hpp"
+#include "../loader/worldPresetsDB.hpp"
+#include "../loader/inventoryDB.hpp"
 #include "../core/logger.hpp"
 #include "../core/console.hpp"
 
@@ -1103,12 +1103,9 @@ static void getBlockIconUV(uint16_t blockId, ImTextureID& outTexId, ImVec2& outU
         outUv0 = ImVec2(0.0f, 1.0f);
         outUv1 = ImVec2(1.0f, 0.0f);
     } else {
-        outTexId = ImGuiOverlay::texAtlas;
-        const auto* blockInfo = BlockDB::getBlockInfo(blockId);
-        int tileX = static_cast<int>(blockInfo->textureCoords[0].x);
-        int tileY = static_cast<int>(blockInfo->textureCoords[0].y);
-        outUv0 = ImVec2((tileX * 16) / 256.0f, ((16 - tileY) * 16) / 256.0f);
-        outUv1 = ImVec2(((tileX + 1) * 16) / 256.0f, ((15 - tileY) * 16) / 256.0f);
+        outTexId = 0;
+        outUv0 = ImVec2(0.0f, 0.0f);
+        outUv1 = ImVec2(0.0f, 0.0f);
     }
 }
 

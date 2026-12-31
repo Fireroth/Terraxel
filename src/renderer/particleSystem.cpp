@@ -6,8 +6,9 @@
 #include "particleSystem.hpp"
 #include "../world/world.hpp"
 #include "../world/chunk.hpp"
-#include "../world/blockDB.hpp"
-#include "../world/modelDB.hpp"
+#include "../loader/blockDB.hpp"
+#include "../loader/textureDB.hpp"
+#include "../loader/modelDB.hpp"
 #include "../world/block_interaction.hpp"
 #include "../core/options.hpp"
 #include "../core/logger.hpp"
@@ -78,12 +79,13 @@ static ParticleSettings readSettings(const json& obj) {
 }
 
 static void readDefFields(const json& obj, ParticleDef& d, bool defaultEndColor) {
-    if (obj.contains("texture")) {
-        if (obj["texture"].is_string() && obj["texture"].get<std::string>() == "block") {
+    if (obj.contains("texture") && obj["texture"].is_string()) {
+        std::string texName = obj["texture"].get<std::string>();
+        if (texName == "block") {
             d.blockTexture = true;
-        } else if (obj["texture"].is_array()) {
+        } else {
             d.blockTexture = false;
-            readVec(obj, "texture", &d.texture[0], 2);
+            d.textureLayer = TextureDB::getTextureLayer(texName);
         }
     }
     d.subUV = obj.value("subUV", d.subUV);
@@ -158,7 +160,8 @@ static bool sampleBlockTexture(uint16_t blockType, int preferredFace, float subU
     if (!info) return false;
 
     const Model* model = ModelDB::getModel(info->modelName);
-    glm::vec2 uvFrom(0.0f), uvTo(1.0f), atlasOffset = info->textureCoords[0];
+    glm::vec2 uvFrom(0.0f), uvTo(1.0f);
+    int texLayer = info->textureLayers[0];
     int usedFace = 0;
 
     if (model && !model->cuboids.empty()) {
@@ -170,7 +173,7 @@ static bool sampleBlockTexture(uint16_t blockType, int preferredFace, float subU
             usedFace = std::max(0, faceIndex(it->first));
             uvFrom = it->second.uvFrom;
             uvTo = it->second.uvTo;
-            atlasOffset = info->textureCoords[usedFace];
+            texLayer = info->textureLayers[usedFace];
         }
     } else if (model && !model->planes.empty()) {
         size_t planeIdx = fastRand(rng) % model->planes.size();
@@ -179,8 +182,8 @@ static bool sampleBlockTexture(uint16_t blockType, int preferredFace, float subU
             uvFrom = plane.faces.begin()->second.uvFrom;
             uvTo = plane.faces.begin()->second.uvTo;
         }
-        if (!info->multiTextureCoords.empty()) {
-            atlasOffset = info->multiTextureCoords[std::min(planeIdx, info->multiTextureCoords.size() - 1)][0];
+        if (!info->multiTextureLayers.empty()) {
+            texLayer = info->multiTextureLayers[std::min(planeIdx, info->multiTextureLayers.size() - 1)][0];
         }
         usedFace = 6;
     }
@@ -189,7 +192,7 @@ static bool sampleBlockTexture(uint16_t blockType, int preferredFace, float subU
     float rangeV = std::max(0.02f, uvTo.y - uvFrom.y);
     float w = std::min(subUV, rangeU);
     float h = std::min(subUV, rangeV);
-    outLayer = atlasOffset.y * 16.0f + atlasOffset.x;
+    outLayer = static_cast<float>(texLayer);
     outRect = glm::vec4(uvFrom.x + randFloat(rng, 0.0f, rangeU - w), uvFrom.y + randFloat(rng, 0.0f, rangeV - h), w, h);
     outShade = FACE_SHADE[usedFace] * randFloat(rng, 0.88f, 1.0f);
     return true;
@@ -349,7 +352,7 @@ void ParticleSystem::emit(const ParticleDef& def, const SpawnContext& ctx, bool 
 }
 
 void ParticleSystem::spawnOne(const ParticleDef& def, const SpawnContext& ctx) {
-    float layer = def.texture.y * 16.0f + def.texture.x;
+    float layer = static_cast<float>(def.textureLayer);
     glm::vec4 rect(0.0f, 0.0f, 1.0f, 1.0f);
     float shade = 1.0f;
     if (def.blockTexture && ctx.blockType != 0) {

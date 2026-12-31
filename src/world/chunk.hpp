@@ -7,8 +7,8 @@
 #include <atomic>
 #include <mutex>
 #include <cstring>
-#include "blockDB.hpp"
-#include "structureDB.hpp"
+#include "../loader/blockDB.hpp"
+#include "../loader/structureDB.hpp"
 #include "noise.hpp"
 #include "../core/camera.hpp"
 
@@ -19,6 +19,7 @@ void clearPendingBlockPlacements();
 struct PackedVertex {
     uint32_t data0;
     uint32_t data1;
+    uint32_t data2;
 
     inline glm::vec3 getPosition() const {
         float x = static_cast<float>(data0 & 0x1FFu) / 16.0f;
@@ -31,7 +32,7 @@ struct PackedVertex {
         return ((data1 >> 31u) & 0x1u) != 0;
     }
 };
-static_assert(sizeof(PackedVertex) == 8, "PackedVertex must be exactly 8 bytes");
+static_assert(sizeof(PackedVertex) == 12, "PackedVertex must be exactly 12 bytes");
 
 struct ChunkMeshData {
     std::vector<PackedVertex> vertices;

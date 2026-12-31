@@ -18,8 +18,8 @@ public:
     };
 
     struct BlockInfo {
-        glm::vec2 textureCoords[6];
-        std::vector<std::array<glm::vec2,6>> multiTextureCoords;
+        int textureLayers[6];
+        std::vector<std::array<int, 6>> multiTextureLayers;
         bool transparent;
         bool translucent;
         bool liquid;
@@ -30,6 +30,7 @@ public:
         bool renderFacesInBetween;
         std::string tabName;
         uint8_t lightEmission;
+        glm::u8vec3 lightColor{255, 255, 255};
         BlockParticles particles;
     };
 

@@ -8,7 +8,7 @@
 #include <unordered_map>
 #include "../core/camera.hpp"
 #include "../core/saveManager.hpp"
-#include "../world/inventoryDB.hpp"
+#include "../loader/inventoryDB.hpp"
 #include "blockPreviewRenderer.hpp"
 
 class Renderer;

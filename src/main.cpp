@@ -16,11 +16,12 @@
 #include "core/options.hpp"
 #include "core/controls.hpp"
 #include "core/saveManager.hpp"
-#include "world/modelDB.hpp"
-#include "world/biomeDB.hpp"
-#include "world/structureDB.hpp"
-#include "world/worldPresetsDB.hpp"
-#include "world/inventoryDB.hpp"
+#include "loader/modelDB.hpp"
+#include "loader/textureDB.hpp"
+#include "loader/biomeDB.hpp"
+#include "loader/structureDB.hpp"
+#include "loader/worldPresetsDB.hpp"
+#include "loader/inventoryDB.hpp"
 #include "core/logger.hpp"
 
 GLFWwindow* g_currentGLFWwindow = nullptr;
@@ -57,6 +58,7 @@ int main() {
 
     Renderer renderer;
     ImGuiOverlay ImGuiOverlay;
+    TextureDB::init();
     BlockDB::init();
     BiomeDB::init();
     ModelDB::init();
@@ -87,7 +89,7 @@ int main() {
     glfwSwapInterval(getOptionInt("vsync"));
     
     renderer.init();
-    ImGuiOverlay.init(glfwWindow, renderer.textureAtlas2D, renderer.uiAtlas);
+    ImGuiOverlay.init(glfwWindow, renderer.textureAtlas, renderer.uiAtlas);
     
     // Main game loop
     LOG_INFO("Main: Initialization complete, entering game loop");
@@ -147,6 +149,7 @@ int main() {
     SaveManager::clearActiveWorld();
 
     BlockPreviewRenderer::cleanup();
+    TextureDB::cleanup();
 
     LOG_INFO("Main: Exiting game");
     return 0;

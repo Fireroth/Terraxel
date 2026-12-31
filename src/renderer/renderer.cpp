@@ -11,8 +11,9 @@
 #include "imguiOverlay.hpp"
 #include "../world/block_interaction.hpp"
 #include "../core/logger.hpp"
-#include "../world/blockDB.hpp"
-#include "../world/modelDB.hpp"
+#include "../loader/blockDB.hpp"
+#include "../loader/textureDB.hpp"
+#include "../loader/modelDB.hpp"
 #include "../core/window.hpp"
 #include "../core/saveManager.hpp"
 
@@ -21,9 +22,7 @@ Renderer::Renderer() = default;
 
 Renderer::~Renderer() {
     LOG_INFO("Renderer: Cleaning up...");
-    glDeleteTextures(1, &textureAtlas);
     glDeleteTextures(1, &uiAtlas);
-    glDeleteTextures(1, &textureAtlas2D);
     glDeleteProgram(shaderProgram);
     glDeleteProgram(translucentShaderProgram);
 
@@ -164,8 +163,7 @@ void Renderer::init() {
     uParticleMinBrightnessLoc = glGetUniformLocation(particleShaderProgram, "minBrightness");
 
     LOG_INFO("Renderer: Loading texture assets");
-    loadTextureAtlas("assets/textures/blocks.png");
-    textureAtlas2D = loadTexture2D("assets/textures/blocks.png");
+    textureAtlas = TextureDB::getTextureAtlas();
     uiAtlas = loadTexture2D("assets/textures/ui.png", true);
 
     LOG_INFO("Renderer: Finishing initialization");
@@ -745,102 +743,6 @@ void Renderer::updateFBO(int width, int height) {
 
 
 
-void Renderer::loadTextureAtlas(const std::string& path) {
-    int width, height, channels;
-    stbi_set_flip_vertically_on_load(true);
-    unsigned char* data = stbi_load(path.c_str(), &width, &height, &channels, 4);
-    if (!data) {
-        LOG_ERROR("Renderer: Failed to load texture atlas: ", path);
-        return;
-    }
-
-    int tile_w = width / 16;
-    int tile_h = height / 16;
-    int tileSize = tile_w * tile_h * 4;
-
-    std::vector<unsigned char> tileData(tileSize);
-    std::vector<unsigned char> copyScratch(tileSize);
-
-    auto bleedTransparent = [&](unsigned char* pixels, int w, int h) {
-        memcpy(copyScratch.data(), pixels, tileSize);
-
-        for (int y = 0; y < h; ++y) {
-            for (int x = 0; x < w; ++x) {
-                int i = (y * w + x) * 4;
-                unsigned char a = copyScratch[i + 3];
-                if (a == 0) {
-                    int rsum = 0, gsum = 0, bsum = 0, count = 0;
-                    for (int oy = -1; oy <= 1; ++oy) {
-                        int ny = y + oy;
-                        if (ny < 0 || ny >= h) continue;
-                        for (int ox = -1; ox <= 1; ++ox) {
-                            int nx = x + ox;
-                            if (nx < 0 || nx >= w) continue;
-                            int ni = (ny * w + nx) * 4;
-                            if (copyScratch[ni + 3] > 0) {
-                                rsum += copyScratch[ni + 0];
-                                gsum += copyScratch[ni + 1];
-                                bsum += copyScratch[ni + 2];
-                                ++count;
-                            }
-                        }
-                    }
-                    if (count > 0) {
-                        pixels[i + 0] = static_cast<unsigned char>(rsum / count);
-                        pixels[i + 1] = static_cast<unsigned char>(gsum / count);
-                        pixels[i + 2] = static_cast<unsigned char>(bsum / count);
-                        // leave alpha at 0
-                    }
-                }
-            }
-        }
-    };
-
-    glGenTextures(1, &textureAtlas);
-    glBindTexture(GL_TEXTURE_2D_ARRAY, textureAtlas);
-
-    glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RGBA8, tile_w, tile_h, 256, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-
-    for (int row = 0; row < 16; ++row) {
-        for (int col = 0; col < 16; ++col) {
-            for (int y = 0; y < tile_h; ++y) {
-                int srcY = row * tile_h + y;
-                int srcX = col * tile_w;
-                memcpy(&tileData[y * tile_w * 4], &data[(srcY * width + srcX) * 4], tile_w * 4);
-            }
-            bleedTransparent(tileData.data(), tile_w, tile_h);
-            int layer = (15 - row) * 16 + col;
-            glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, tile_w, tile_h, 1, GL_RGBA, GL_UNSIGNED_BYTE, tileData.data());
-        }
-    }
-
-    int maxMipLevel = getOptionInt("mipmap_levels");
-    float lodBias = getOptionFloat("lod_bias");
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_LEVEL, maxMipLevel);
-    glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_LOD_BIAS, lodBias);
-    
-    glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
-
-    int mipmapOption = getOptionInt("use_mipmaps");
-    if (mipmapOption) {
-        if (mipmapOption == 1) {
-            glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST); // Nearest
-        } else if (mipmapOption == 2) {
-            glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST); // Bilinear
-        } else if (mipmapOption == 3) {
-            glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); // Trilinear
-        }
-    } else {
-        glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    }
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-
-    stbi_image_free(data);
-}
-
 GLuint Renderer::loadTexture2D(const std::string& path, bool generateMipmaps) {
     int width, height, channels;
     stbi_set_flip_vertically_on_load(true);
@@ -870,16 +772,7 @@ GLuint Renderer::loadTexture2D(const std::string& path, bool generateMipmaps) {
 }
 
 void Renderer::reloadTextureAtlases() {
-    if (textureAtlas != 0) {
-        glDeleteTextures(1, &textureAtlas);
-        textureAtlas = 0;
-    }
-    if (textureAtlas2D != 0) {
-        glDeleteTextures(1, &textureAtlas2D);
-        textureAtlas2D = 0;
-    }
-
-    loadTextureAtlas("assets/textures/blocks.png");
-    textureAtlas2D = loadTexture2D("assets/textures/blocks.png");
-    LOG_INFO("Renderer: Texture atlases reloaded");
+    TextureDB::reloadTextureAtlas();
+    textureAtlas = TextureDB::getTextureAtlas();
+    LOG_INFO("Renderer: Texture atlas reloaded");
 }

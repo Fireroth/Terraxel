@@ -10,7 +10,7 @@
 #include "../core/options.hpp"
 #include "../core/saveManager.hpp"
 #include "../core/logger.hpp"
-#include "worldPresetsDB.hpp"
+#include "../loader/worldPresetsDB.hpp"
 
 static std::deque<std::pair<int, int>> chunkLoadQueue;
 namespace fs = std::filesystem;

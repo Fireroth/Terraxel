@@ -1,8 +1,8 @@
 {   
     "temp_stairs": {
         "id": 65002,
-        "textures": [[6,1],[6,1],[6,1],[6,1],[6,1],[6,1]],
-        "textures2": [[6,1],[6,1],[6,1],[6,1],[6,1],[6,1]],
+        "textures": ["oak_plank"],
+        "textures2": ["oak_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Temp stairs",

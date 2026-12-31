@@ -3,8 +3,8 @@
 #include "camera.hpp"
 #include "../world/world.hpp"
 #include "../world/chunk.hpp"
-#include "../world/blockDB.hpp"
-#include "../world/modelDB.hpp"
+#include "../loader/blockDB.hpp"
+#include "../loader/modelDB.hpp"
 #include "../core/options.hpp"
 
 Camera::Camera(glm::vec3 position, glm::vec3 up, float yaw, float pitch)

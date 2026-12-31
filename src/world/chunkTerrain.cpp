@@ -4,11 +4,11 @@
 #include <cmath>
 #include <algorithm>
 #include <limits>
-#include "structureDB.hpp"
+#include "../loader/structureDB.hpp"
 #include "noise.hpp"
 #include "chunkTerrain.hpp"
-#include "biomeDB.hpp"
-#include "worldPresetsDB.hpp"
+#include "../loader/biomeDB.hpp"
+#include "../loader/worldPresetsDB.hpp"
 #include "../core/saveManager.hpp"
 
 void generateCaves(Chunk& chunk) {

@@ -2,6 +2,7 @@
 #include <fstream>
 #include <nlohmannJSON/json.hpp>
 #include "blockDB.hpp"
+#include "textureDB.hpp"
 #include "../core/options.hpp"
 #include "../core/logger.hpp"
 
@@ -54,38 +55,38 @@ void BlockDB::init() {
                 int id = obj["id"].get<int>();
                 if (id < 0 || id > 65535) continue;
 
+                int fallbackLayer = TextureDB::getFallbackLayer();
                 BlockInfo info;
                 for (int t = 0; t < 6; t++)
-                    info.textureCoords[t] = glm::vec2(0.0f);
+                    info.textureLayers[t] = fallbackLayer;
 
-                info.multiTextureCoords.clear();
+                info.multiTextureLayers.clear();
                 for (int setIndex = 1; setIndex <= 16; setIndex++) {
                     std::string key = (setIndex == 1) ? std::string("textures") : std::string("textures") + std::to_string(setIndex);
                     if (!obj.contains(key) || !obj[key].is_array()) break;
 
-                    std::array<glm::vec2,6> setArr;
-                    for (int i = 0; i < 6; i++) setArr[i] = glm::vec2(4.0f, 6.0f);
+                    std::array<int, 6> setArr;
+                    setArr.fill(fallbackLayer);
 
                     int idx = 0;
                     for (const auto &tex : obj[key]) {
                         if (idx >= 6) break;
-                        if (tex.is_array() && tex.size() >= 2) {
-                            setArr[idx] = glm::vec2(tex[0], tex[1]);
-                        } else if (tex.is_number()) {
-                            setArr[idx] = glm::vec2(tex.get<float>(), 0.0f);
+                        if (tex.is_string()) {
+                            setArr[idx] = TextureDB::getTextureLayer(tex.get<std::string>());
                         }
                         idx++;
                     }
-                    info.multiTextureCoords.push_back(setArr);
+                    if (idx == 1) {
+                        for (int i = 1; i < 6; i++) setArr[i] = setArr[0];
+                    }
+                    info.multiTextureLayers.push_back(setArr);
                 }
 
-                // Keep backward compatible with single textureCoords
-                for (int t = 0; t < 6; t++)
-                    info.textureCoords[t] = glm::vec2(0.0f);
-                if (!info.multiTextureCoords.empty()) {
-                    auto &first = info.multiTextureCoords.front();
+                // Keep backward compatible with single textureLayers
+                if (!info.multiTextureLayers.empty()) {
+                    auto &first = info.multiTextureLayers.front();
                     for (int t = 0; t < 6; t++)
-                        info.textureCoords[t] = first[t];
+                        info.textureLayers[t] = first[t];
                 }
 
                 info.transparent = obj.value("transparent", false);
@@ -163,8 +164,9 @@ void BlockDB::init() {
     }
 
     BlockInfo fallbackBlock;
+    int fallbackBlockLayer = TextureDB::getFallbackLayer();
     for (int t = 0; t < 6; t++) {
-        fallbackBlock.textureCoords[t] = glm::vec2(4.0f, 6.0f);
+        fallbackBlock.textureLayers[t] = fallbackBlockLayer;
     }
     fallbackBlock.transparent = false;
     fallbackBlock.translucent = false;
@@ -179,8 +181,9 @@ void BlockDB::init() {
     blockData[65000] = fallbackBlock;
 
     BlockInfo structureAir;
+    int structureAirLayer = TextureDB::getStructureAirLayer();
     for (int t = 0; t < 6; t++) {
-        structureAir.textureCoords[t] = glm::vec2(0.0f, 3.0f);
+        structureAir.textureLayers[t] = structureAirLayer;
     }
     structureAir.transparent = false;
     structureAir.translucent = false;

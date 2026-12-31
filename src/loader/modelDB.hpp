@@ -50,6 +50,7 @@ struct Plane {
 struct Model {
     std::vector<Cuboid> cuboids;
     std::vector<Plane> planes;
+    bool flatPreview = false;
 };
 
 class ModelDB {

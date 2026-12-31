@@ -1,6 +1,6 @@
 #version 330 core
 
-layout (location = 0) in uvec2 aPackedData;
+layout (location = 0) in uvec3 aPackedData;
 
 out vec3 TexCoord;
 out float FaceID;
@@ -15,6 +15,7 @@ uniform mat4 projection;
 void main() {
     uint d0 = aPackedData.x;
     uint d1 = aPackedData.y;
+    uint d2 = aPackedData.z;
 
     float posX = float(d0 & 0x1FFu) / 16.0;
     float posY = float((d0 >> 9u) & 0x3FFFu) / 16.0;
@@ -23,8 +24,7 @@ void main() {
 
     float u = float(d1 & 0x1Fu) / 16.0;
     float v = float((d1 >> 5u) & 0x1Fu) / 16.0;
-    float layer = float((d1 >> 10u) & 0xFFu);
-
+    float layer = float(d2);
     float faceID = float((d1 >> 18u) & 0x7u);
     float ao = float((d1 >> 21u) & 0x3u);
     float skyLight = float((d1 >> 23u) & 0xFu);

@@ -28,9 +28,9 @@
             "friction": 15.0,
             "collides": true,
             "quality": {
-                "1": {"count": 11},
-                "2": {"count": 30},
-                "3": {"count": 60}
+                "1": {"count": 10},
+                "2": {"count": 25},
+                "3": {"count": 50}
             }
         },
         "block_break_small": {
@@ -91,7 +91,7 @@
         },
 
         "torch_flame": {
-            "texture": [0, 15],
+            "texture": "flame",
             "color": [1.0, 0.80, 0.45, 1.0],
             "endColor": [1.0, 0.35, 0.15, 0.15],
             "size": [0.34, 0.42],
@@ -110,7 +110,7 @@
             }
         },
         "torch_smoke": {
-            "texture": [1, 15],
+            "texture": "smoke",
             "color": [0.30, 0.30, 0.30, 0.70],
             "endColor": [0.18, 0.18, 0.18, 0.0],
             "size": [0.08, 0.12],
@@ -128,7 +128,7 @@
             }
         },
         "smoke": {
-            "texture": [1, 15],
+            "texture": "smoke",
             "color": [0.30, 0.30, 0.30, 0.75],
             "endColor": [0.18, 0.18, 0.18, 0.0],
             "size": [0.09, 0.14],
@@ -141,7 +141,7 @@
         },
 
         "lava_spark": {
-            "texture": [4, 15],
+            "texture": "spark",
             "color": [1.0, 0.65, 0.12, 1.0],
             "endColor": [0.95, 0.18, 0.02, 0.0],
             "size": [0.10, 0.15],
@@ -163,7 +163,7 @@
             }
         },
         "lava_smoke": {
-            "texture": [1, 15],
+            "texture": "smoke",
             "color": [0.22, 0.20, 0.20, 0.70],
             "endColor": [0.12, 0.12, 0.12, 0.0],
             "size": [0.10, 0.15],
@@ -182,7 +182,7 @@
         },
 
         "water_splash": {
-            "texture": [2, 15],
+            "texture": "water_splash",
             "color": [0.28, 0.56, 1.0, 0.92],
             "endColor": [0.75, 0.90, 1.0, 0.0],
             "size": [0.10, 0.15],
@@ -199,7 +199,7 @@
             "collides": true
         },
         "warm_water_splash": {
-            "texture": [2, 15],
+            "texture": "water_splash",
             "color": [0.22, 0.78, 0.96, 0.92],
             "endColor": [0.70, 0.95, 1.0, 0.0],
             "size": [0.10, 0.15],
@@ -216,7 +216,7 @@
             "collides": true
         },
         "muddy_water_splash": {
-            "texture": [2, 15],
+            "texture": "water_splash",
             "color": [0.46, 0.42, 0.30, 0.92],
             "endColor": [0.58, 0.52, 0.40, 0.0],
             "size": [0.10, 0.15],
@@ -233,7 +233,7 @@
             "collides": true
         },
         "lava_splash": {
-            "texture": [4, 15],
+            "texture": "spark",
             "color": [1.0, 0.60, 0.10, 1.0],
             "endColor": [0.92, 0.18, 0.02, 0.0],
             "size": [0.11, 0.16],
@@ -252,7 +252,7 @@
         },
 
         "water_bubble": {
-            "texture": [5, 15],
+            "texture": "water_bubble",
             "color": [0.78, 0.92, 1.0, 0.85],
             "endColor": [0.85, 0.96, 1.0, 0.0],
             "size": [0.08, 0.12],
@@ -265,7 +265,7 @@
             "drag": 2.0
         },
         "warm_water_bubble": {
-            "texture": [5, 15],
+            "texture": "water_bubble",
             "color": [0.65, 0.92, 1.0, 0.85],
             "endColor": [0.85, 0.98, 1.0, 0.0],
             "size": [0.08, 0.12],
@@ -278,7 +278,7 @@
             "drag": 2.0
         },
         "muddy_water_bubble": {
-            "texture": [5, 15],
+            "texture": "water_bubble",
             "color": [0.56, 0.54, 0.42, 0.85],
             "endColor": [0.68, 0.64, 0.50, 0.0],
             "size": [0.08, 0.12],

@@ -2,7 +2,7 @@
     "grass_block": {
         "id": 1,
         "texture positions (comment)": ["front","back","left","right","top","bottom"],
-        "textures": [[0,0],[0,0],[0,0],[0,0],[2,0],[1,0]],
+        "textures": ["grass_block_side", "grass_block_side", "grass_block_side", "grass_block_side", "grass_block_top", "dirt"],
         "transparent": false,
         "liquid": false,
         "name": "Grass Block",
@@ -13,7 +13,7 @@
 
     "dirt": {
         "id": 2,
-        "textures": [[1,0],[1,0],[1,0],[1,0],[1,0],[1,0]],
+        "textures": ["dirt"],
         "transparent": false,
         "liquid": false,
         "name": "Dirt",
@@ -24,7 +24,7 @@
 
     "stone": {
         "id": 3,
-        "textures": [[3,0],[3,0],[3,0],[3,0],[3,0],[3,0]],
+        "textures": ["stone"],
         "transparent": false,
         "liquid": false,
         "name": "Stone",
@@ -35,7 +35,7 @@
 
     "sand": {
         "id": 4,
-        "textures": [[4,0],[4,0],[4,0],[4,0],[4,0],[4,0]],
+        "textures": ["sand"],
         "transparent": false,
         "liquid": false,
         "name": "Sand",
@@ -46,7 +46,7 @@
 
     "oak _log": {
         "id": 5,
-        "textures": [[2,1],[2,1],[2,1],[2,1],[3,1],[3,1]],
+        "textures": ["oak_log_side", "oak_log_side", "oak_log_side", "oak_log_side", "oak_log_top", "oak_log_top"],
         "transparent": false,
         "liquid": false,
         "name": "Oak Log",
@@ -57,7 +57,7 @@
 
     "bedrock": {
         "id": 6,
-        "textures": [[1,1],[1,1],[1,1],[1,1],[1,1],[1,1]],
+        "textures": ["bedrock"],
         "transparent": false,
         "liquid": false,
         "name": "Bedrock",
@@ -68,7 +68,7 @@
 
     "gravel": {
         "id": 7,
-        "textures": [[5,0],[5,0],[5,0],[5,0],[5,0],[5,0]],
+        "textures": ["gravel"],
         "transparent": false,
         "liquid": false,
         "name": "Gravel",
@@ -79,7 +79,7 @@
 
     "bricks": {
         "id": 8,
-        "textures": [[4,1],[4,1],[4,1],[4,1],[4,1],[4,1]],
+        "textures": ["bricks"],
         "transparent": false,
         "liquid": false,
         "name": "Bricks",
@@ -90,7 +90,7 @@
 
     "water": {
         "id": 9,
-        "textures": [[0,2],[0,2],[0,2],[0,2],[0,2],[0,2]],
+        "textures": ["water"],
         "transparent": true,
         "liquid": true,
         "drag": 3.0,
@@ -106,7 +106,7 @@
 
     "lava": {
         "id": 10,
-        "textures": [[1,2],[1,2],[1,2],[1,2],[1,2],[1,2]],
+        "textures": ["lava"],
         "transparent": true,
         "liquid": true,
         "drag": 10.0,
@@ -115,6 +115,7 @@
         "renderFacesInBetween": false,
         "tabName": "Liquids",
         "lightEmission": 15,
+        "lightColor": [1.0, 0.65, 0.30],
         "particles": {
             "splash": "lava_splash",
             "swim": "lava_spark",
@@ -124,7 +125,7 @@
 
     "leaves:slow": {
         "id": 11,
-        "textures": [[5,1],[5,1],[5,1],[5,1],[5,1],[5,1]],
+        "textures": ["leaves_slow"],
         "transparent": true,
         "liquid": false,
         "name": "Leaves",
@@ -136,7 +137,7 @@
 
     "leaves:fast": {
         "id": 11,
-        "textures": [[6,0],[6,0],[6,0],[6,0],[6,0],[6,0]],
+        "textures": ["leaves_fast"],
         "transparent": false,
         "liquid": false,
         "name": "Leaves",
@@ -148,7 +149,7 @@
 
     "cactus": {
         "id": 12,
-        "textures": [[7,0],[7,0],[7,0],[7,0],[7,1],[8,0]],
+        "textures": ["cactus_side", "cactus_side", "cactus_side", "cactus_side", "cactus_top", "cactus_bottom"],
         "transparent": false,
         "liquid": false,
         "name": "Cactus",
@@ -159,7 +160,7 @@
 
     "stone_slab": {
         "id": 13,
-        "textures": [[3,0],[3,0],[3,0],[3,0],[3,0],[3,0]],
+        "textures": ["stone"],
         "transparent": false,
         "liquid": false,
         "name": "Stone Slab",
@@ -170,7 +171,7 @@
 
     "oak_plank": {
         "id": 14,
-        "textures": [[6,1],[6,1],[6,1],[6,1],[6,1],[6,1]],
+        "textures": ["oak_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Oak Plank",
@@ -181,7 +182,7 @@
 
     "oak_plank_slab": {
         "id": 15,
-        "textures": [[6,1],[6,1],[6,1],[6,1],[6,1],[6,1]],
+        "textures": ["oak_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Oak Plank Slab",
@@ -192,7 +193,7 @@
 
     "glass": {
         "id": 16,
-        "textures": [[8,1],[8,1],[8,1],[8,1],[8,1],[8,1]],
+        "textures": ["glass"],
         "transparent": true,
         "liquid": false,
         "name": "Glass",
@@ -203,7 +204,7 @@
 
     "medium _grass": {
         "id": 17,
-        "textures": [[2,2]],
+        "textures": ["medium_grass"],
         "transparent": true,
         "liquid": false,
         "name": "Medium Grass",
@@ -214,7 +215,7 @@
 
     "short_grass": {
         "id": 18,
-        "textures": [[3,2]],
+        "textures": ["short_grass"],
         "transparent": true,
         "liquid": false,
         "name": "Short Grass",
@@ -225,7 +226,7 @@
 
     "dead_bush": {
         "id": 19,
-        "textures": [[4,2]],
+        "textures": ["dead_bush"],
         "transparent": true,
         "liquid": false,
         "name": "Dead Bush",
@@ -236,7 +237,7 @@
 
     "poppy": {
         "id": 20,
-        "textures": [[5,2]],
+        "textures": ["poppy"],
         "transparent": true,
         "liquid": false,
         "name": "Poppy",
@@ -247,7 +248,7 @@
 
     "dandelion": {
         "id": 21,
-        "textures": [[6,2]],
+        "textures": ["dandelion"],
         "transparent": true,
         "liquid": false,
         "name": "Dandelion",
@@ -258,7 +259,7 @@
 
     "fir_leaves:slow": {
         "id": 22,
-        "textures": [[7,2],[7,2],[7,2],[7,2],[7,2],[7,2]],
+        "textures": ["fir_leaves_slow"],
         "transparent": true,
         "liquid": false,
         "name": "Fir Leaves",
@@ -270,7 +271,7 @@
         
     "fir_leaves:fast": {
         "id": 22,
-        "textures": [[8,2],[8,2],[8,2],[8,2],[8,2],[8,2]],
+        "textures": ["fir_leaves_fast"],
         "transparent": false,
         "liquid": false,
         "name": "Fir Leaves",
@@ -282,7 +283,7 @@
 
     "dark_grass_block": {
         "id": 23,
-        "textures": [[1,3],[1,3],[1,3],[1,3],[2,3],[1,0]],
+        "textures": ["dark_grass_side", "dark_grass_side", "dark_grass_side", "dark_grass_side", "dark_grass_top", "dirt"],
         "transparent": false,
         "liquid": false,
         "name": "Dark Grass Block",
@@ -293,7 +294,7 @@
 
     "dark_medium_grass": {
         "id": 24,
-        "textures": [[3,3]],
+        "textures": ["dark_medium_grass"],
         "transparent": true,
         "liquid": false,
         "name": "Dark Medium Grass",
@@ -304,7 +305,7 @@
 
     "pebble": {
         "id": 25,
-        "textures": [[3,0],[3,0],[3,0],[3,0],[3,0],[3,0]],
+        "textures": ["stone"],
         "transparent": false,
         "liquid": false,
         "name": "Pebble",
@@ -316,7 +317,7 @@
 
     "dark_short_grass": {
         "id": 26,
-        "textures": [[4,3]],
+        "textures": ["dark_short_grass"],
         "transparent": true,
         "liquid": false,
         "name": "Dark Short Grass",
@@ -327,7 +328,7 @@
 
     "fir_log": {
         "id": 27,
-        "textures": [[5,3],[5,3],[5,3],[5,3],[6,3],[6,3]],
+        "textures": ["fir_log_side", "fir_log_side", "fir_log_side", "fir_log_side", "fir_log_top", "fir_log_top"],
         "transparent": false,
         "liquid": false,
         "name": "Fir Log",
@@ -338,7 +339,7 @@
 
     "blue_sage": {
         "id": 28,
-        "textures": [[7,3]],
+        "textures": ["blue_sage"],
         "transparent": true,
         "liquid": false,
         "name": "Blue Sage",
@@ -349,7 +350,7 @@
 
     "pink_anemone": {
         "id": 29,
-        "textures": [[8,3]],
+        "textures": ["pink_anemone"],
         "transparent": true,
         "liquid": false,
         "name": "Pink Anemone",
@@ -360,7 +361,7 @@
 
     "bistort": {
         "id": 30,
-        "textures": [[7,4]],
+        "textures": ["bistort"],
         "transparent": true,
         "liquid": false,
         "name": "Bistort",
@@ -371,7 +372,7 @@
 
     "fir_plank": {
         "id": 31,
-        "textures": [[6,4],[6,4],[6,4],[6,4],[6,4],[6,4]],
+        "textures": ["fir_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Fir Plank",
@@ -382,7 +383,7 @@
 
     "fir_plank_slab": {
         "id": 32,
-        "textures": [[6,4],[6,4],[6,4],[6,4],[6,4],[6,4]],
+        "textures": ["fir_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Fir Plank Slab",
@@ -393,7 +394,7 @@
 
     "crocus": {
         "id": 33,
-        "textures": [[8,4]],
+        "textures": ["crocus"],
         "transparent": true,
         "liquid": false,
         "name": "Crocus",
@@ -404,7 +405,7 @@
 
     "lavender": {
         "id": 34,
-        "textures": [[9,3]],
+        "textures": ["lavender"],
         "transparent": true,
         "liquid": false,
         "name": "Lavender",
@@ -415,7 +416,7 @@
 
     "red_maple_leaves:slow": {
         "id": 35,
-        "textures": [[3,4],[3,4],[3,4],[3,4],[3,4],[3,4]],
+        "textures": ["red_maple_leaves_slow"],
         "transparent": true,
         "liquid": false,
         "name": "Red Maple Leaves",
@@ -427,7 +428,7 @@
 
     "red_maple_leaves:fast": {
         "id": 35,
-        "textures": [[3,5],[3,5],[3,5],[3,5],[3,5],[3,5]],
+        "textures": ["red_maple_leaves_fast"],
         "transparent": false,
         "liquid": false,
         "name": "Red Maple Leaves",
@@ -439,7 +440,7 @@
 
     "orange _maple_leaves:slow": {
         "id": 36,
-        "textures": [[4,4],[4,4],[4,4],[4,4],[4,4],[4,4]],
+        "textures": ["orange_maple_leaves_slow"],
         "transparent": true,
         "liquid": false,
         "name": "Orange Maple Leaves",
@@ -451,7 +452,7 @@
 
     "orange _maple_leaves:fast": {
         "id": 36,
-        "textures": [[4,5],[4,5],[4,5],[4,5],[4,5],[4,5]],
+        "textures": ["orange_maple_leaves_fast"],
         "transparent": false,
         "liquid": false,
         "name": "Orange Maple Leaves",
@@ -463,7 +464,7 @@
 
     "yellow_maple_leaves:slow": {
         "id": 37,
-        "textures": [[5,4],[5,4],[5,4],[5,4],[5,4],[5,4]],
+        "textures": ["yellow_maple_leaves_slow"],
         "transparent": true,
         "liquid": false,
         "name": "Yellow Maple Leaves",
@@ -475,7 +476,7 @@
 
     "yellow_maple_leaves:fast": {
         "id": 37,
-        "textures": [[5,5],[5,5],[5,5],[5,5],[5,5],[5,5]],
+        "textures": ["yellow_maple_leaves_fast"],
         "transparent": false,
         "liquid": false,
         "name": "Yellow Maple Leaves",
@@ -487,7 +488,7 @@
 
     "maple_log": {
         "id": 38,
-        "textures": [[0,4],[0,4],[0,4],[0,4],[1,4],[1,4]],
+        "textures": ["maple_log_side", "maple_log_side", "maple_log_side", "maple_log_side", "maple_log_top", "maple_log_top"],
         "transparent": false,
         "liquid": false,
         "name": "Maple Log",
@@ -498,7 +499,7 @@
 
     "maple_plank": {
         "id": 39,
-        "textures": [[2,4],[2,4],[2,4],[2,4],[2,4],[2,4]],
+        "textures": ["maple_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Maple Plank",
@@ -509,7 +510,7 @@
 
     "maple_plank_slab": {
         "id": 40,
-        "textures": [[2,4],[2,4],[2,4],[2,4],[2,4],[2,4]],
+        "textures": ["maple_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Maple Plank Slab",
@@ -520,7 +521,7 @@
 
     "leaves_carpet": {
         "id": 41,
-        "textures": [[5,1],[5,1],[5,1],[5,1],[5,1],[5,1]],
+        "textures": ["leaves_slow"],
         "transparent": false,
         "liquid": false,
         "name": "Leaves Carpet",
@@ -531,7 +532,7 @@
 
     "stone_bricks": {
         "id": 42,
-        "textures": [[0,1],[0,1],[0,1],[0,1],[0,1],[0,1]],
+        "textures": ["stone_bricks"],
         "transparent": false,
         "liquid": false,
         "name": "Stone Bricks",
@@ -542,7 +543,7 @@
 
     "stone_brick_slab": {
         "id": 43,
-        "textures": [[0,1],[0,1],[0,1],[0,1],[0,1],[0,1]],
+        "textures": ["stone_bricks"],
         "transparent": false,
         "liquid": false,
         "name": "Stone Brick Slab",
@@ -553,7 +554,7 @@
 
     "bookshelf": {
         "id": 44,
-        "textures": [[10,6],[10,6],[10,6],[10,6],[6,1],[6,1]],
+        "textures": ["bookshelf", "bookshelf", "bookshelf", "bookshelf", "oak_plank", "oak_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Bookshelf",
@@ -564,7 +565,7 @@
 
     "sand_slab": {
         "id": 45,
-        "textures": [[4,0],[4,0],[4,0],[4,0],[4,0],[4,0]],
+        "textures": ["sand"],
         "transparent": false,
         "liquid": false,
         "name": "Sand Slab",
@@ -575,7 +576,7 @@
 
     "grass_block_slab": {
         "id": 46,
-        "textures": [[2,0],[2,0],[2,0],[2,0],[2,0],[1,0]],
+        "textures": ["grass_block_top", "grass_block_top", "grass_block_top", "grass_block_top", "grass_block_top", "dirt"],
         "transparent": false,
         "liquid": false,
         "name": "Grass Block Slab",
@@ -586,7 +587,7 @@
 
     "dark_grass_block_slab": {
         "id": 47,
-        "textures": [[2,3],[2,3],[2,3],[2,3],[2,3],[1,0]],
+        "textures": ["dark_grass_top", "dark_grass_top", "dark_grass_top", "dark_grass_top", "dark_grass_top", "dirt"],
         "transparent": false,
         "liquid": false,
         "name": "Dark Grass Block Slab",
@@ -597,7 +598,7 @@
 
     "grass_block_all_sides": {
         "id": 48,
-        "textures": [[2,0],[2,0],[2,0],[2,0],[2,0],[1,0]],
+        "textures": ["grass_block_top", "grass_block_top", "grass_block_top", "grass_block_top", "grass_block_top", "dirt"],
         "transparent": false,
         "liquid": false,
         "name": "Grass Block (all sides)",
@@ -608,7 +609,7 @@
 
     "dark_grass_block_all_sides": {
         "id": 49,
-        "textures": [[2,3],[2,3],[2,3],[2,3],[2,3],[1,0]],
+        "textures": ["dark_grass_top", "dark_grass_top", "dark_grass_top", "dark_grass_top", "dark_grass_top", "dirt"],
         "transparent": false,
         "liquid": false,
         "name": "Dark Grass Block (all sides)",
@@ -619,7 +620,7 @@
 
     "sand_bricks": {
         "id": 50,
-        "textures": [[9,0],[9,0],[9,0],[9,0],[9,0],[9,0]],
+        "textures": ["sand_bricks"],
         "transparent": false,
         "liquid": false,
         "name": "Sand Bricks",
@@ -630,7 +631,7 @@
 
     "green_maple_leaves:slow": {
         "id": 51,
-        "textures": [[1,5],[1,5],[1,5],[1,5],[1,5],[1,5]],
+        "textures": ["green_maple_leaves_slow"],
         "transparent": true,
         "liquid": false,
         "name": "Green Maple Leaves",
@@ -642,7 +643,7 @@
 
     "green_maple_leaves:fast": {
         "id": 51,
-        "textures": [[2,5],[2,5],[2,5],[2,5],[2,5],[2,5]],
+        "textures": ["green_maple_leaves_fast"],
         "transparent": false,
         "liquid": false,
         "name": "Green Maple Leaves",
@@ -654,7 +655,7 @@
 
     "green_maple_leaves_carpet": {
         "id": 52,
-        "textures": [[1,5],[1,5],[1,5],[1,5],[1,5],[1,5]],
+        "textures": ["green_maple_leaves_slow"],
         "transparent": false,
         "liquid": false,
         "name": "Green Maple Leaves Carpet",
@@ -665,7 +666,7 @@
 
     "wheat": {
         "id": 54,
-        "textures": [[9,1]],
+        "textures": ["wheat"],
         "transparent": true,
         "liquid": false,
         "name": "Wheat",
@@ -676,7 +677,7 @@
 
     "red_rose": {
         "id": 55,
-        "textures": [[9,4]],
+        "textures": ["red_rose"],
         "transparent": true,
         "liquid": false,
         "name": "Red Rose",
@@ -687,7 +688,7 @@
 
     "lily_pad": {
         "id": 56,
-        "textures": [[9,2]],
+        "textures": ["lily_pad"],
         "transparent": true,
         "liquid": false,
         "name": "Lily Pad",
@@ -698,7 +699,7 @@
 
     "flowering_cactus": {
         "id": 57,
-        "textures": [[6,5],[6,5],[6,5],[6,5],[7,1],[8,0]],
+        "textures": ["flowering_cactus_side", "flowering_cactus_side", "flowering_cactus_side", "flowering_cactus_side", "cactus_top", "cactus_bottom"],
         "transparent": true,
         "liquid": false,
         "name": "Flowering Cactus",
@@ -709,7 +710,7 @@
 
     "cactus_flower": {
         "id": 58,
-        "textures": [[7,5]],
+        "textures": ["cactus_flower"],
         "transparent": true,
         "liquid": false,
         "name": "Cactus Flower",
@@ -720,7 +721,7 @@
 
     "dead_grass": {
         "id": 59,
-        "textures": [[0,5]],
+        "textures": ["dead_grass"],
         "transparent": true,
         "liquid": false,
         "name": "Dead Grass",
@@ -731,7 +732,7 @@
 
     "brown_mushroom:fast": {
         "id": 60,
-        "textures": [[8,5]],
+        "textures": ["brown_mushroom"],
         "transparent": false,
         "liquid": false,
         "name": "Brown Mushroom",
@@ -742,7 +743,7 @@
 
     "red_mushroom:fast": {
         "id": 61,
-        "textures": [[9,5]],
+        "textures": ["red_mushroom"],
         "transparent": false,
         "liquid": false,
         "name": "Red Mushroom",
@@ -753,8 +754,8 @@
 
     "brown_mushroom:slow": {
         "id": 60,
-        "textures": [[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]],
-        "textures2": [[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]],
+        "textures": ["mushrooms"],
+        "textures2": ["mushrooms"],
         "transparent": false,
         "liquid": false,
         "name": "Brown Mushroom",
@@ -766,9 +767,9 @@
 
     "red_mushroom:slow": {
         "id": 61,
-        "textures": [[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]],
-        "textures2": [[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]],
-        "textures3": [[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]],
+        "textures": ["mushrooms"],
+        "textures2": ["mushrooms"],
+        "textures3": ["mushrooms"],
         "transparent": false,
         "liquid": false,
         "name": "Red Mushroom",
@@ -780,7 +781,7 @@
     
     "grassy_stone": {
         "id": 62,
-        "textures": [[10,1],[10,1],[10,1],[10,1],[10,0],[3,0]],
+        "textures": ["grassy_stone_side", "grassy_stone_side", "grassy_stone_side", "grassy_stone_side", "grassy_stone_top", "stone"],
         "transparent": false,
         "liquid": false,
         "name": "Grassy Stone",
@@ -791,7 +792,7 @@
 
     "palm_log": {
         "id": 63,
-        "textures": [[10,2],[10,2],[10,2],[10,2],[10,3],[10,3]],
+        "textures": ["palm_log_side", "palm_log_side", "palm_log_side", "palm_log_side", "palm_log_top", "palm_log_top"],
         "transparent": false,
         "liquid": false,
         "name": "Palm Log",
@@ -802,7 +803,7 @@
 
     "palm_leaves:slow": {
         "id": 64,
-        "textures": [[10,4],[10,4],[10,4],[10,4],[10,4],[10,4]],
+        "textures": ["palm_leaves_slow"],
         "transparent": true,
         "liquid": false,
         "name": "Palm Leaves",
@@ -814,7 +815,7 @@
 
     "palm_leaves:fast": {
         "id": 64,
-        "textures": [[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]],
+        "textures": ["palm_leaves_fast"],
         "transparent": false,
         "liquid": false,
         "name": "Palm Leaves",
@@ -826,7 +827,7 @@
 
     "palm_plank": {
         "id": 65,
-        "textures": [[11,0],[11,0],[11,0],[11,0],[11,0],[11,0]],
+        "textures": ["palm_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Palm Plank",
@@ -837,7 +838,7 @@
 
     "palm_plank_slab": {
         "id": 66,
-        "textures": [[11,0],[11,0],[11,0],[11,0],[11,0],[11,0]],
+        "textures": ["palm_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Palm Plank Slab",
@@ -848,7 +849,7 @@
 
     "cobblestone": {
         "id": 67,
-        "textures": [[11,1],[11,1],[11,1],[11,1],[11,1],[11,1]],
+        "textures": ["cobblestone"],
         "transparent": false,
         "liquid": false,
         "name": "Cobblestone",
@@ -859,7 +860,7 @@
 
     "cobblestone_slab": {
         "id": 68,
-        "textures": [[11,1],[11,1],[11,1],[11,1],[11,1],[11,1]],
+        "textures": ["cobblestone"],
         "transparent": false,
         "liquid": false,
         "name": "Cobblestone Slab",
@@ -870,7 +871,7 @@
     
     "warm_water": {
         "id": 69,
-        "textures": [[11,2],[11,2],[11,2],[11,2],[11,2],[11,2]],
+        "textures": ["warm_water"],
         "transparent": true,
         "liquid": true,
         "drag": 3.0,
@@ -886,7 +887,7 @@
 
     "blue_sand": {
         "id": 70,
-        "textures": [[1,6],[1,6],[1,6],[1,6],[1,6],[1,6]],
+        "textures": ["blue_sand"],
         "transparent": false,
         "liquid": false,
         "name": "Blue Sand",
@@ -897,7 +898,7 @@
 
     "purple_sand": {
         "id": 71,
-        "textures": [[3,6],[3,6],[3,6],[3,6],[3,6],[3,6]],
+        "textures": ["purple_sand"],
         "transparent": false,
         "liquid": false,
         "name": "Purple Sand",
@@ -908,7 +909,7 @@
 
     "pink_sand": {
         "id": 72,
-        "textures": [[2,6],[2,6],[2,6],[2,6],[2,6],[2,6]],
+        "textures": ["pink_sand"],
         "transparent": false,
         "liquid": false,
         "name": "Pink Sand",
@@ -919,7 +920,7 @@
 
     "white_concrete": {
         "id": 73,
-        "textures": [[0,7],[0,7],[0,7],[0,7],[0,7],[0,7]],
+        "textures": ["white_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "White Concrete",
@@ -930,7 +931,7 @@
 
     "red_concrete": {
         "id": 74,
-        "textures": [[1,7],[1,7],[1,7],[1,7],[1,7],[1,7]],
+        "textures": ["red_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Red Concrete",
@@ -941,7 +942,7 @@
 
     "orange_concrete": {
         "id": 75,
-        "textures": [[2,7],[2,7],[2,7],[2,7],[2,7],[2,7]],
+        "textures": ["orange_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Orange Concrete",
@@ -952,7 +953,7 @@
 
     "pink_concrete": {
         "id": 76,
-        "textures": [[3,7],[3,7],[3,7],[3,7],[3,7],[3,7]],
+        "textures": ["pink_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Pink Concrete",
@@ -963,7 +964,7 @@
 
     "yellow_concrete": {
         "id": 77,
-        "textures": [[4,7],[4,7],[4,7],[4,7],[4,7],[4,7]],
+        "textures": ["yellow_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Yellow Concrete",
@@ -974,7 +975,7 @@
 
     "lime_concrete": {
         "id": 78,
-        "textures": [[5,7],[5,7],[5,7],[5,7],[5,7],[5,7]],
+        "textures": ["lime_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Lime Concrete",
@@ -985,7 +986,7 @@
 
     "green_concrete": {
         "id": 79,
-        "textures": [[6,7],[6,7],[6,7],[6,7],[6,7],[6,7]],
+        "textures": ["green_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Green Concrete",
@@ -996,7 +997,7 @@
 
     "light_blue_concrete": {
         "id": 80,
-        "textures": [[7,7],[7,7],[7,7],[7,7],[7,7],[7,7]],
+        "textures": ["light_blue_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Light Blue Concrete",
@@ -1007,7 +1008,7 @@
 
     "cyan_concrete": {
         "id": 81,
-        "textures": [[8,7],[8,7],[8,7],[8,7],[8,7],[8,7]],
+        "textures": ["cyan_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Cyan Concrete",
@@ -1018,7 +1019,7 @@
 
     "blue_concrete": {
         "id": 82,
-        "textures": [[9,7],[9,7],[9,7],[9,7],[9,7],[9,7]],
+        "textures": ["blue_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Blue Concrete",
@@ -1029,7 +1030,7 @@
 
     "magenta_concrete": {
         "id": 83,
-        "textures": [[10,7],[10,7],[10,7],[10,7],[10,7],[10,7]],
+        "textures": ["magenta_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Magenta Concrete",
@@ -1040,7 +1041,7 @@
 
     "purple_concrete": {
         "id": 84,
-        "textures": [[11,7],[11,7],[11,7],[11,7],[11,7],[11,7]],
+        "textures": ["purple_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Purple Concrete",
@@ -1051,7 +1052,7 @@
 
     "brown_concrete": {
         "id": 85,
-        "textures": [[12,7],[12,7],[12,7],[12,7],[12,7],[12,7]],
+        "textures": ["brown_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Brown Concrete",
@@ -1062,7 +1063,7 @@
 
     "dark_grey_concrete": {
         "id": 86,
-        "textures": [[13,7],[13,7],[13,7],[13,7],[13,7],[13,7]],
+        "textures": ["dark_grey_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Dark Gray Concrete",
@@ -1073,7 +1074,7 @@
 
     "light_grey_concrete": {
         "id": 87,
-        "textures": [[14,7],[14,7],[14,7],[14,7],[14,7],[14,7]],
+        "textures": ["light_grey_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Light Gray Concrete",
@@ -1084,7 +1085,7 @@
 
     "black_concrete": {
         "id": 88,
-        "textures": [[15,7],[15,7],[15,7],[15,7],[15,7],[15,7]],
+        "textures": ["black_concrete"],
         "transparent": false,
         "liquid": false,
         "name": "Black Concrete",
@@ -1095,7 +1096,7 @@
 
     "white_wool": {
         "id": 89,
-        "textures": [[0,8],[0,8],[0,8],[0,8],[0,8],[0,8]],
+        "textures": ["white_wool"],
         "transparent": false,
         "liquid": false,
         "name": "White Wool",
@@ -1106,7 +1107,7 @@
 
     "red_wool": {
         "id": 90,
-        "textures": [[1,8],[1,8],[1,8],[1,8],[1,8],[1,8]],
+        "textures": ["red_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Red Wool",
@@ -1117,7 +1118,7 @@
 
     "orange_wool": {
         "id": 91,
-        "textures": [[2,8],[2,8],[2,8],[2,8],[2,8],[2,8]],
+        "textures": ["orange_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Orange Wool",
@@ -1128,7 +1129,7 @@
 
     "pink_wool": {
         "id": 92,
-        "textures": [[3,8],[3,8],[3,8],[3,8],[3,8],[3,8]],
+        "textures": ["pink_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Pink Wool",
@@ -1139,7 +1140,7 @@
 
     "yellow_wool": {
         "id": 93,
-        "textures": [[4,8],[4,8],[4,8],[4,8],[4,8],[4,8]],
+        "textures": ["yellow_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Yellow Wool",
@@ -1150,7 +1151,7 @@
 
     "lime_wool": {
         "id": 94,
-        "textures": [[5,8],[5,8],[5,8],[5,8],[5,8],[5,8]],
+        "textures": ["lime_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Lime Wool",
@@ -1161,7 +1162,7 @@
 
     "green_wool": {
         "id": 95,
-        "textures": [[6,8],[6,8],[6,8],[6,8],[6,8],[6,8]],
+        "textures": ["green_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Green Wool",
@@ -1172,7 +1173,7 @@
 
     "light_blue_wool": {
         "id": 96,
-        "textures": [[7,8],[7,8],[7,8],[7,8],[7,8],[7,8]],
+        "textures": ["light_blue_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Light Blue Wool",
@@ -1183,7 +1184,7 @@
 
     "cyan_wool": {
         "id": 97,
-        "textures": [[8,8],[8,8],[8,8],[8,8],[8,8],[8,8]],
+        "textures": ["cyan_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Cyan Wool",
@@ -1194,7 +1195,7 @@
 
     "blue_wool": {
         "id": 98,
-        "textures": [[9,8],[9,8],[9,8],[9,8],[9,8],[9,8]],
+        "textures": ["blue_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Blue Wool",
@@ -1205,7 +1206,7 @@
 
     "magenta_wool": {
         "id": 99,
-        "textures": [[10,8],[10,8],[10,8],[10,8],[10,8],[10,8]],
+        "textures": ["magenta_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Magenta Wool",
@@ -1216,7 +1217,7 @@
 
     "purple_wool": {
         "id": 100,
-        "textures": [[11,8],[11,8],[11,8],[11,8],[11,8],[11,8]],
+        "textures": ["purple_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Purple Wool",
@@ -1227,7 +1228,7 @@
 
     "brown_wool": {
         "id": 101,
-        "textures": [[12,8],[12,8],[12,8],[12,8],[12,8],[12,8]],
+        "textures": ["brown_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Brown Wool",
@@ -1238,7 +1239,7 @@
 
     "dark_grey_wool": {
         "id": 102,
-        "textures": [[13,8],[13,8],[13,8],[13,8],[13,8],[13,8]],
+        "textures": ["dark_grey_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Dark Gray Wool",
@@ -1249,7 +1250,7 @@
 
     "light_grey_wool": {
         "id": 103,
-        "textures": [[14,8],[14,8],[14,8],[14,8],[14,8],[14,8]],
+        "textures": ["light_grey_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Light Gray Wool",
@@ -1260,7 +1261,7 @@
 
     "black_wool": {
         "id": 104,
-        "textures": [[15,8],[15,8],[15,8],[15,8],[15,8],[15,8]],
+        "textures": ["black_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Black Wool",
@@ -1271,7 +1272,7 @@
 
     "white_wool_carpet": {
         "id": 105,
-        "textures": [[0,8],[0,8],[0,8],[0,8],[0,8],[0,8]],
+        "textures": ["white_wool"],
         "transparent": false,
         "liquid": false,
         "name": "White Wool Carpet",
@@ -1282,7 +1283,7 @@
 
     "red_wool_carpet": {
         "id": 106,
-        "textures": [[1,8],[1,8],[1,8],[1,8],[1,8],[1,8]],
+        "textures": ["red_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Red Wool Carpet",
@@ -1293,7 +1294,7 @@
 
     "orange_wool_carpet": {
         "id": 107,
-        "textures": [[2,8],[2,8],[2,8],[2,8],[2,8],[2,8]],
+        "textures": ["orange_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Orange Wool Carpet",
@@ -1304,7 +1305,7 @@
 
     "pink_wool_carpet": {
         "id": 108,
-        "textures": [[3,8],[3,8],[3,8],[3,8],[3,8],[3,8]],
+        "textures": ["pink_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Pink Wool Carpet",
@@ -1315,7 +1316,7 @@
 
     "yellow_wool_carpet": {
         "id": 109,
-        "textures": [[4,8],[4,8],[4,8],[4,8],[4,8],[4,8]],
+        "textures": ["yellow_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Yellow Wool Carpet",
@@ -1326,7 +1327,7 @@
 
     "lime_wool_carpet": {
         "id": 110,
-        "textures": [[5,8],[5,8],[5,8],[5,8],[5,8],[5,8]],
+        "textures": ["lime_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Lime Wool Carpet",
@@ -1337,7 +1338,7 @@
 
     "green_wool_carpet": {
         "id": 111,
-        "textures": [[6,8],[6,8],[6,8],[6,8],[6,8],[6,8]],
+        "textures": ["green_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Green Wool Carpet",
@@ -1348,7 +1349,7 @@
 
     "light_blue_wool_carpet": {
         "id": 112,
-        "textures": [[7,8],[7,8],[7,8],[7,8],[7,8],[7,8]],
+        "textures": ["light_blue_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Light Blue Wool Carpet",
@@ -1359,7 +1360,7 @@
 
     "cyan_wool_carpet": {
         "id": 113,
-        "textures": [[8,8],[8,8],[8,8],[8,8],[8,8],[8,8]],
+        "textures": ["cyan_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Cyan Wool Carpet",
@@ -1370,7 +1371,7 @@
 
     "blue_wool_carpet": {
         "id": 114,
-        "textures": [[9,8],[9,8],[9,8],[9,8],[9,8],[9,8]],
+        "textures": ["blue_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Blue Wool Carpet",
@@ -1381,7 +1382,7 @@
 
     "magenta_wool_carpet": {
         "id": 115,
-        "textures": [[10,8],[10,8],[10,8],[10,8],[10,8],[10,8]],
+        "textures": ["magenta_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Magenta Wool Carpet",
@@ -1392,7 +1393,7 @@
 
     "purple_wool_carpet": {
         "id": 116,
-        "textures": [[11,8],[11,8],[11,8],[11,8],[11,8],[11,8]],
+        "textures": ["purple_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Purple Wool Carpet",
@@ -1403,7 +1404,7 @@
 
     "brown_wool_carpet": {
         "id": 117,
-        "textures": [[12,8],[12,8],[12,8],[12,8],[12,8],[12,8]],
+        "textures": ["brown_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Brown Wool Carpet",
@@ -1414,7 +1415,7 @@
 
     "dark_grey_wool_carpet": {
         "id": 118,
-        "textures": [[13,8],[13,8],[13,8],[13,8],[13,8],[13,8]],
+        "textures": ["dark_grey_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Dark Gray Wool Carpet",
@@ -1425,7 +1426,7 @@
 
     "light_grey_wool_carpet": {
         "id": 119,
-        "textures": [[14,8],[14,8],[14,8],[14,8],[14,8],[14,8]],
+        "textures": ["light_grey_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Light Gray Wool Carpet",
@@ -1436,7 +1437,7 @@
 
     "black_wool_carpet": {
         "id": 120,
-        "textures": [[15,8],[15,8],[15,8],[15,8],[15,8],[15,8]],
+        "textures": ["black_wool"],
         "transparent": false,
         "liquid": false,
         "name": "Black Wool Carpet",
@@ -1447,7 +1448,7 @@
 
     "white_stained_glass": {
         "id": 121,
-        "textures": [[0,9],[0,9],[0,9],[0,9],[0,9],[0,9]],
+        "textures": ["white_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1459,7 +1460,7 @@
 
     "red_stained_glass": {
         "id": 122,
-        "textures": [[1,9],[1,9],[1,9],[1,9],[1,9],[1,9]],
+        "textures": ["red_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1471,7 +1472,7 @@
 
     "orange_stained_glass": {
         "id": 123,
-        "textures": [[2,9],[2,9],[2,9],[2,9],[2,9],[2,9]],
+        "textures": ["orange_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1483,7 +1484,7 @@
 
     "pink_stained_glass": {
         "id": 124,
-        "textures": [[3,9],[3,9],[3,9],[3,9],[3,9],[3,9]],
+        "textures": ["pink_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1495,7 +1496,7 @@
 
     "yellow_stained_glass": {
         "id": 125,
-        "textures": [[4,9],[4,9],[4,9],[4,9],[4,9],[4,9]],
+        "textures": ["yellow_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1507,7 +1508,7 @@
 
     "lime_stained_glass": {
         "id": 126,
-        "textures": [[5,9],[5,9],[5,9],[5,9],[5,9],[5,9]],
+        "textures": ["lime_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1519,7 +1520,7 @@
 
     "green_stained_glass": {
         "id": 127,
-        "textures": [[6,9],[6,9],[6,9],[6,9],[6,9],[6,9]],
+        "textures": ["green_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1531,7 +1532,7 @@
 
     "light_blue_stained_glass": {
         "id": 128,
-        "textures": [[7,9],[7,9],[7,9],[7,9],[7,9],[7,9]],
+        "textures": ["light_blue_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1543,7 +1544,7 @@
 
     "cyan_stained_glass": {
         "id": 129,
-        "textures": [[8,9],[8,9],[8,9],[8,9],[8,9],[8,9]],
+        "textures": ["cyan_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1555,7 +1556,7 @@
 
     "blue_stained_glass": {
         "id": 130,
-        "textures": [[9,9],[9,9],[9,9],[9,9],[9,9],[9,9]],
+        "textures": ["blue_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1567,7 +1568,7 @@
 
     "magenta_stained_glass": {
         "id": 131,
-        "textures": [[10,9],[10,9],[10,9],[10,9],[10,9],[10,9]],
+        "textures": ["magenta_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1579,7 +1580,7 @@
 
     "purple_stained_glass": {
         "id": 132,
-        "textures": [[11,9],[11,9],[11,9],[11,9],[11,9],[11,9]],
+        "textures": ["purple_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1591,7 +1592,7 @@
 
     "brown_stained_glass": {
         "id": 133,
-        "textures": [[12,9],[12,9],[12,9],[12,9],[12,9],[12,9]],
+        "textures": ["brown_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1603,7 +1604,7 @@
 
     "dark_grey_stained_glass": {
         "id": 134,
-        "textures": [[13,9],[13,9],[13,9],[13,9],[13,9],[13,9]],
+        "textures": ["dark_grey_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1615,7 +1616,7 @@
 
     "light_grey_stained_glass": {
         "id": 135,
-        "textures": [[14,9],[14,9],[14,9],[14,9],[14,9],[14,9]],
+        "textures": ["light_grey_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1627,7 +1628,7 @@
 
     "black_stained_glass": {
         "id": 136,
-        "textures": [[15,9],[15,9],[15,9],[15,9],[15,9],[15,9]],
+        "textures": ["black_stained_glass"],
         "transparent": true,
         "translucent": true,
         "liquid": false,
@@ -1639,15 +1640,15 @@
 
     "torch": {
         "id": 137,
-        "textures": [[11,3],[11,3],[11,3],[11,3],[11,3],[11,3]],
+        "textures": ["torch"],
         "transparent": false,
         "liquid": false,
-        "drag": 0.0,
         "name": "Torch",
         "model": "torch",
         "renderFacesInBetween": false,
         "tabName": "Blocks",
         "lightEmission": 15,
+        "lightColor": [1.0, 0.80, 0.55],
         "particles": {
             "ambient": ["torch_flame", "torch_smoke"],
             "break": "block_break_small"
@@ -1656,7 +1657,7 @@
 
     "coal_ore": {
         "id": 138,
-        "textures": [[5,6],[5,6],[5,6],[5,6],[5,6],[5,6]],
+        "textures": ["coal_ore"],
         "transparent": false,
         "liquid": false,
         "name": "Coal Ore",
@@ -1667,7 +1668,7 @@
 
     "iron_ore": {
         "id": 139,
-        "textures": [[6,6],[6,6],[6,6],[6,6],[6,6],[6,6]],
+        "textures": ["iron_ore"],
         "transparent": false,
         "liquid": false,
         "name": "Iron Ore",
@@ -1678,7 +1679,7 @@
 
     "gold_ore": {
         "id": 140,
-        "textures": [[7,6],[7,6],[7,6],[7,6],[7,6],[7,6]],
+        "textures": ["gold_ore"],
         "transparent": false,
         "liquid": false,
         "name": "Gold Ore",
@@ -1689,7 +1690,7 @@
 
     "diamond_ore": {
         "id": 141,
-        "textures": [[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]],
+        "textures": ["diamond_ore"],
         "transparent": false,
         "liquid": false,
         "name": "Diamond Ore",
@@ -1700,7 +1701,7 @@
 
     "diorite": {
         "id": 142,
-        "textures": [[12,0],[12,0],[12,0],[12,0],[12,0],[12,0]],
+        "textures": ["diorite"],
         "transparent": false,
         "liquid": false,
         "name": "Diorite",
@@ -1711,7 +1712,7 @@
 
     "granite": {
         "id": 143,
-        "textures": [[12,1],[12,1],[12,1],[12,1],[12,1],[12,1]],
+        "textures": ["granite"],
         "transparent": false,
         "liquid": false,
         "name": "Granite",
@@ -1722,7 +1723,7 @@
 
     "snow": {
         "id": 144,
-        "textures": [[12,2],[12,2],[12,2],[12,2],[12,2],[12,2]],
+        "textures": ["snow"],
         "transparent": false,
         "liquid": false,
         "name": "Snow",
@@ -1733,7 +1734,7 @@
 
     "red_mushroom_block": {
         "id": 145,
-        "textures": [[12,3],[12,3],[12,3],[12,3],[12,3],[12,3]],
+        "textures": ["red_mushroom_block"],
         "transparent": false,
         "liquid": false,
         "name": "Red Mushroom Block",
@@ -1744,7 +1745,7 @@
 
     "brown_mushroom_block": {
         "id": 146,
-        "textures": [[11,4],[11,4],[11,4],[11,4],[11,4],[11,4]],
+        "textures": ["brown_mushroom_block"],
         "transparent": false,
         "liquid": false,
         "name": "Brown Mushroom Block",
@@ -1755,7 +1756,7 @@
 
     "mushroom_pores_block": {
         "id": 147,
-        "textures": [[12,4],[12,4],[12,4],[12,4],[12,4],[12,4]],
+        "textures": ["mushroom_pores"],
         "transparent": false,
         "liquid": false,
         "name": "Mushroom Pores Block",
@@ -1766,7 +1767,7 @@
 
     "mushroom_stem_block": {
         "id": 148,
-        "textures": [[11,5],[11,5],[11,5],[11,5],[12,4],[12,4]],
+        "textures": ["mushroom_stem", "mushroom_stem", "mushroom_stem", "mushroom_stem", "mushroom_pores", "mushroom_pores"],
         "transparent": false,
         "liquid": false,
         "name": "Mushroom Stem Block",
@@ -1777,7 +1778,7 @@
 
     "red_maple_leaves_carpet": {
         "id": 149,
-        "textures": [[3,4],[3,4],[3,4],[3,4],[3,4],[3,4]],
+        "textures": ["red_maple_leaves_slow"],
         "transparent": false,
         "liquid": false,
         "name": "Red Maple Leaves Carpet",
@@ -1788,7 +1789,7 @@
 
     "orange_maple_leaves_carpet": {
         "id": 150,
-        "textures": [[4,4],[4,4],[4,4],[4,4],[4,4],[4,4]],
+        "textures": ["orange_maple_leaves_slow"],
         "transparent": false,
         "liquid": false,
         "name": "Orange Maple Leaves Carpet",
@@ -1799,7 +1800,7 @@
 
     "yellow_maple_leaves_carpet": {
         "id": 151,
-        "textures": [[5,4],[5,4],[5,4],[5,4],[5,4],[5,4]],
+        "textures": ["yellow_maple_leaves_slow"],
         "transparent": false,
         "liquid": false,
         "name": "Yellow Maple Leaves Carpet",
@@ -1810,7 +1811,7 @@
 
     "stone_slab_top": {
         "id": 152,
-        "textures": [[3,0],[3,0],[3,0],[3,0],[3,0],[3,0]],
+        "textures": ["stone"],
         "transparent": false,
         "liquid": false,
         "name": "Stone Top Slab",
@@ -1821,7 +1822,7 @@
 
     "oak_plank_slab_top": {
         "id": 153,
-        "textures": [[6,1],[6,1],[6,1],[6,1],[6,1],[6,1]],
+        "textures": ["oak_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Oak Plank Top Slab",
@@ -1832,7 +1833,7 @@
 
     "fir_plank_slab_top": {
         "id": 154,
-        "textures": [[6,4],[6,4],[6,4],[6,4],[6,4],[6,4]],
+        "textures": ["fir_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Fir Plank Top Slab",
@@ -1843,7 +1844,7 @@
 
     "maple_plank_slab_top": {
         "id": 155,
-        "textures": [[2,4],[2,4],[2,4],[2,4],[2,4],[2,4]],
+        "textures": ["maple_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Maple Plank Top Slab",
@@ -1854,7 +1855,7 @@
 
     "stone_brick_slab_top": {
         "id": 156,
-        "textures": [[0,1],[0,1],[0,1],[0,1],[0,1],[0,1]],
+        "textures": ["stone_bricks"],
         "transparent": false,
         "liquid": false,
         "name": "Stone Brick Top Slab",
@@ -1865,7 +1866,7 @@
 
     "sand_slab_top": {
         "id": 157,
-        "textures": [[4,0],[4,0],[4,0],[4,0],[4,0],[4,0]],
+        "textures": ["sand"],
         "transparent": false,
         "liquid": false,
         "name": "Sand Top Slab",
@@ -1876,7 +1877,7 @@
 
     "grass_block_slab_top": {
         "id": 158,
-        "textures": [[2,0],[2,0],[2,0],[2,0],[2,0],[1,0]],
+        "textures": ["grass_block_top", "grass_block_top", "grass_block_top", "grass_block_top", "grass_block_top", "dirt"],
         "transparent": false,
         "liquid": false,
         "name": "Grass Block Top Slab",
@@ -1887,7 +1888,7 @@
 
     "dark_grass_block_slab_top": {
         "id": 159,
-        "textures": [[2,3],[2,3],[2,3],[2,3],[2,3],[1,0]],
+        "textures": ["dark_grass_top", "dark_grass_top", "dark_grass_top", "dark_grass_top", "dark_grass_top", "dirt"],
         "transparent": false,
         "liquid": false,
         "name": "Dark Grass Block Top Slab",
@@ -1898,7 +1899,7 @@
 
     "palm_plank_slab_top": {
         "id": 160,
-        "textures": [[11,0],[11,0],[11,0],[11,0],[11,0],[11,0]],
+        "textures": ["palm_plank"],
         "transparent": false,
         "liquid": false,
         "name": "Palm Plank Top Slab",
@@ -1909,7 +1910,7 @@
 
     "cobblestone_slab_top": {
         "id": 161,
-        "textures": [[11,1],[11,1],[11,1],[11,1],[11,1],[11,1]],
+        "textures": ["cobblestone"],
         "transparent": false,
         "liquid": false,
         "name": "Cobblestone Top Slab",
@@ -1920,7 +1921,7 @@
 
     "palm_leaves_carpet": {
         "id": 162,
-        "textures": [[10,4],[10,4],[10,4],[10,4],[10,4],[10,4]],
+        "textures": ["palm_leaves_slow"],
         "transparent": true,
         "liquid": false,
         "name": "Palm Leaves Carpet",
@@ -1931,7 +1932,7 @@
 
     "fir_leaves_carpet": {
         "id": 163,
-        "textures": [[7,2],[7,2],[7,2],[7,2],[7,2],[7,2]],
+        "textures": ["fir_leaves_slow"],
         "transparent": true,
         "liquid": false,
         "name": "Fir Leaves Carpet",
@@ -1942,7 +1943,7 @@
 
     "muddy_water": {
         "id": 164,
-        "textures": [[0,6],[0,6],[0,6],[0,6],[0,6],[0,6]],
+        "textures": ["muddy_water"],
         "transparent": true,
         "liquid": true,
         "drag": 3.0,
@@ -1958,7 +1959,7 @@
 
     "bush": {
         "id": 165,
-        "textures":  [[9,6],[9,6],[9,6],[9,6],[9,6],[9,6]],
+        "textures":  ["bush"],
         "transparent": true,
         "liquid": false,
         "name": "Bush",

@@ -27,7 +27,7 @@ struct ParticleDef {
     enum class Shape { Point, Block };
     enum class Require { None, AirAbove, AirBelow };
 
-    glm::vec2 texture = glm::vec2(0.0f);
+    int textureLayer = 0;
     bool blockTexture = false;
     float subUV = 1.0f;
     int face = -1;

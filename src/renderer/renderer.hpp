@@ -30,7 +30,6 @@ public:
     glm::vec3 fogColor = glm::vec3(0.6f, 1.0f, 1.0f);
     GLuint textureAtlas = 0;
     GLuint uiAtlas = 0;
-    GLuint textureAtlas2D = 0;
     Sky sky;
 
 private:
@@ -103,7 +102,6 @@ private:
     void updateFBO(int width, int height);
 
     static GLuint loadTexture2D(const std::string& path, bool generateMipmaps = false);
-    void loadTextureAtlas(const std::string& path);
     void reloadTextureAtlases();
     void initCrosshair();
     void initBorderMesh();

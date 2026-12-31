@@ -8,8 +8,8 @@
 #include <algorithm>
 #include "saveManager.hpp"
 #include "logger.hpp"
-#include "../world/biomeDB.hpp"
-#include "../world/worldPresetsDB.hpp"
+#include "../loader/biomeDB.hpp"
+#include "../loader/worldPresetsDB.hpp"
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;

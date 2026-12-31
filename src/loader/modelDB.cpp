@@ -42,6 +42,7 @@ void ModelDB::init() {
         }
 
         Model model;
+        model.flatPreview = j.value("flatPreview", false);
 
         if (j.contains("cuboids")) {
             for (const auto& cuboidJ : j["cuboids"]) {

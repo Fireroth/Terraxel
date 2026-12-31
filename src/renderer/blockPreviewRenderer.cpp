@@ -3,11 +3,10 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <vector>
 #include <cmath>
-#include <set>
 #include "blockPreviewRenderer.hpp"
 #include "shader.hpp"
-#include "../world/blockDB.hpp"
-#include "../world/modelDB.hpp"
+#include "../loader/blockDB.hpp"
+#include "../loader/modelDB.hpp"
 #include "../core/logger.hpp"
 
 GLuint BlockPreviewRenderer::atlas = 0;
@@ -17,11 +16,6 @@ GLuint BlockPreviewRenderer::depthRbo = 0;
 std::unordered_map<uint16_t, GLuint> BlockPreviewRenderer::previewTextures;
 
 static const int PREVIEW_SIZE = 64;
-
-// Models listed here will render as a flat 2D atlas face instead of a 3D preview.
-static const std::set<std::string> flatRenderModels = {
-    "cross"
-};
 
 GLuint BlockPreviewRenderer::createPreviewShader() {
     std::string vertSrc = loadShaderSource("assets/shaders/preview_vertex.glsl");
@@ -54,7 +48,6 @@ void BlockPreviewRenderer::buildBlockMesh(uint16_t blockId, std::vector<float>& 
     if (!model) return;
 
     static const char* faceNames[6] = {"north", "south", "west", "east", "up", "down"};
-    constexpr float atlasSize = 16.0f;
     unsigned int offset = 0;
 
     // Render cuboid faces
@@ -110,21 +103,16 @@ void BlockPreviewRenderer::buildBlockMesh(uint16_t blockId, std::vector<float>& 
             }
 
             size_t texIndex = model->planes.size() + cuboidIndex;
-            glm::vec2 atlasOffset = info->textureCoords[face];
-            if (!info->multiTextureCoords.empty()) {
-                if (texIndex < info->multiTextureCoords.size()) {
-                    atlasOffset = info->multiTextureCoords[texIndex][face];
-                } else {
-                    atlasOffset = info->textureCoords[face];
-                }
+            int texLayer = info->textureLayers[face];
+            if (!info->multiTextureLayers.empty() && texIndex < info->multiTextureLayers.size()) {
+                texLayer = info->multiTextureLayers[texIndex][face];
             }
 
             for (int i = 0; i < 4; ++i) {
                 glm::vec3 pos = faceVerts[i];
                 float local_u = (i == 1 || i == 2) ? faceData.uvTo.x : faceData.uvFrom.x;
                 float local_v = (i == 2 || i == 3) ? faceData.uvTo.y : faceData.uvFrom.y;
-                glm::vec2 uv = glm::vec2(atlasOffset.x + local_u, 15.0f - atlasOffset.y + local_v) / atlasSize;
-                vertices.insert(vertices.end(), {pos.x, pos.y, pos.z, uv.x, uv.y, static_cast<float>(face)});
+                vertices.insert(vertices.end(), {pos.x, pos.y, pos.z, local_u, local_v, static_cast<float>(texLayer), static_cast<float>(face)});
             }
 
             indices.insert(indices.end(), {offset, offset + 1, offset + 2, offset + 2, offset + 3, offset});
@@ -140,13 +128,9 @@ void BlockPreviewRenderer::buildBlockMesh(uint16_t blockId, std::vector<float>& 
         const auto& faceData = plane.faces.begin()->second;
 
         size_t texIndex = planeIndex;
-        glm::vec2 atlasOffset = info->textureCoords[0];
-        if (!info->multiTextureCoords.empty()) {
-            if (texIndex < info->multiTextureCoords.size()) {
-                atlasOffset = info->multiTextureCoords[texIndex][0];
-            } else {
-                atlasOffset = info->textureCoords[0];
-            }
+        int texLayer = info->textureLayers[0];
+        if (!info->multiTextureLayers.empty() && texIndex < info->multiTextureLayers.size()) {
+            texLayer = info->multiTextureLayers[texIndex][0];
         }
 
         float cz = (plane.from.z + plane.to.z) * 0.5f;
@@ -181,8 +165,7 @@ void BlockPreviewRenderer::buildBlockMesh(uint16_t blockId, std::vector<float>& 
             }
             float local_u = (i == 1 || i == 2) ? faceData.uvTo.x : faceData.uvFrom.x;
             float local_v = (i == 2 || i == 3) ? faceData.uvTo.y : faceData.uvFrom.y;
-            glm::vec2 uv = glm::vec2(atlasOffset.x + local_u, 15.0f - atlasOffset.y + local_v) / atlasSize;
-            vertices.insert(vertices.end(), {pos.x, pos.y, pos.z, uv.x, uv.y, 0.0f});
+            vertices.insert(vertices.end(), {pos.x, pos.y, pos.z, local_u, local_v, static_cast<float>(texLayer), 6.0f});
         }
 
         indices.insert(indices.end(), {offset, offset + 1, offset + 2, offset + 2, offset + 3, offset});
@@ -234,17 +217,32 @@ void BlockPreviewRenderer::generatePreviews() {
         const auto* blockInfo = BlockDB::getBlockInfo(id);
         if (!blockInfo) continue;
 
-        if (flatRenderModels.count(blockInfo->modelName)) continue;
-
+        const Model* blockModel = ModelDB::getModel(blockInfo->modelName);
+        bool isFlat = (blockModel && blockModel->flatPreview);
         std::vector<float> vertices;
         std::vector<unsigned int> indices;
-        buildBlockMesh(id, vertices, indices);
-        if (indices.empty()) continue;
+        glm::mat4 activeView = view;
+        glm::mat4 activeProjection = projection;
 
-        const Model* blockModel = ModelDB::getModel(blockInfo->modelName);
-        bool isPlaneOnly = blockModel && blockModel->cuboids.empty() && !blockModel->planes.empty();
-        float ortho = isPlaneOnly ? 0.70f : orthoSize;
-        glm::mat4 projection = glm::ortho(-ortho, ortho, -ortho, ortho, 0.1f, 10.0f);
+        if (isFlat) {
+            float layer = static_cast<float>(blockInfo->textureLayers[0]);
+            vertices = {
+                0.0f, 0.0f, 0.0f, 0.0f, 0.0f, layer, 6.0f,
+                1.0f, 0.0f, 0.0f, 1.0f, 0.0f, layer, 6.0f,
+                1.0f, 1.0f, 0.0f, 1.0f, 1.0f, layer, 6.0f,
+                0.0f, 1.0f, 0.0f, 0.0f, 1.0f, layer, 6.0f
+            };
+            indices = {0, 1, 2, 2, 3, 0};
+            activeView = glm::mat4(1.0f);
+            activeProjection = glm::ortho(0.0f, 1.0f, 0.0f, 1.0f, -1.0f, 1.0f);
+        } else {
+            buildBlockMesh(id, vertices, indices);
+            if (indices.empty()) continue;
+
+            bool isPlaneOnly = blockModel && blockModel->cuboids.empty() && !blockModel->planes.empty();
+            float ortho = isPlaneOnly ? 0.70f : orthoSize;
+            activeProjection = glm::ortho(-ortho, ortho, -ortho, ortho, 0.1f, 10.0f);
+        }
 
         GLuint vao, vbo, ebo;
         glGenVertexArrays(1, &vao);
@@ -259,12 +257,12 @@ void BlockPreviewRenderer::generatePreviews() {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
 
-        // pos(3), uv(2), faceID(1)
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+        // pos(3), texCoord(u, v, layer)(3), faceID(1)
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 7 * sizeof(float), (void*)0);
         glEnableVertexAttribArray(0);
-        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 7 * sizeof(float), (void*)(3 * sizeof(float)));
         glEnableVertexAttribArray(1);
-        glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(5 * sizeof(float)));
+        glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, 7 * sizeof(float), (void*)(6 * sizeof(float)));
         glEnableVertexAttribArray(2);
 
         glBindVertexArray(0);
@@ -273,8 +271,8 @@ void BlockPreviewRenderer::generatePreviews() {
         glGenTextures(1, &colorTex);
         glBindTexture(GL_TEXTURE_2D, colorTex);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, PREVIEW_SIZE, PREVIEW_SIZE, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, isFlat ? GL_NEAREST : GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, isFlat ? GL_NEAREST : GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
@@ -293,11 +291,11 @@ void BlockPreviewRenderer::generatePreviews() {
 
         glUseProgram(shaderProgram);
         glUniformMatrix4fv(uModelLoc, 1, GL_FALSE, glm::value_ptr(model));
-        glUniformMatrix4fv(uViewLoc, 1, GL_FALSE, glm::value_ptr(view));
-        glUniformMatrix4fv(uProjLoc, 1, GL_FALSE, glm::value_ptr(projection));
+        glUniformMatrix4fv(uViewLoc, 1, GL_FALSE, glm::value_ptr(activeView));
+        glUniformMatrix4fv(uProjLoc, 1, GL_FALSE, glm::value_ptr(activeProjection));
 
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, atlas);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, atlas);
         glUniform1i(uAtlasLoc, 0);
 
         if (uFogDensityLoc != -1)

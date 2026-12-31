@@ -15,8 +15,8 @@
 #include "../renderer/renderer.hpp"
 #include "../world/world.hpp"
 #include "../world/chunk.hpp"
-#include "../world/blockDB.hpp"
-#include "../world/structureDB.hpp"
+#include "../loader/blockDB.hpp"
+#include "../loader/structureDB.hpp"
 #include "../world/block_interaction.hpp"
 #include "../world/lighting.hpp"
 

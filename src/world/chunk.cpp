@@ -10,7 +10,7 @@
 #include "../core/options.hpp"
 #include "noise.hpp"
 #include "chunkTerrain.hpp"
-#include "modelDB.hpp"
+#include "../loader/modelDB.hpp"
 #include "lighting.hpp"
 
 struct pendingBlock {
@@ -480,7 +480,7 @@ void Chunk::uploadMesh() {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.indices.size() * sizeof(unsigned int), data.indices.data(), GL_STATIC_DRAW);
 
-        glVertexAttribIPointer(0, 2, GL_UNSIGNED_INT, sizeof(PackedVertex), (void*)0);
+        glVertexAttribIPointer(0, 3, GL_UNSIGNED_INT, sizeof(PackedVertex), (void*)0);
         glEnableVertexAttribArray(0);
 
         glBindVertexArray(0);
@@ -513,7 +513,7 @@ void Chunk::uploadMesh() {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, crossEBO);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.crossIndices.size() * sizeof(unsigned int), data.crossIndices.data(), GL_STATIC_DRAW);
 
-        glVertexAttribIPointer(0, 2, GL_UNSIGNED_INT, sizeof(PackedVertex), (void*)0);
+        glVertexAttribIPointer(0, 3, GL_UNSIGNED_INT, sizeof(PackedVertex), (void*)0);
         glEnableVertexAttribArray(0);
 
         glBindVertexArray(0);
@@ -546,7 +546,7 @@ void Chunk::uploadMesh() {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, translucentEBO);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, data.translucentIndices.size() * sizeof(unsigned int), data.translucentIndices.data(), GL_DYNAMIC_DRAW);
 
-        glVertexAttribIPointer(0, 2, GL_UNSIGNED_INT, sizeof(PackedVertex), (void*)0);
+        glVertexAttribIPointer(0, 3, GL_UNSIGNED_INT, sizeof(PackedVertex), (void*)0);
         glEnableVertexAttribArray(0);
 
         glBindVertexArray(0);
@@ -643,43 +643,39 @@ static inline PackedVertex packVertex(
     float skyLight, float blockLight,
     bool isTop
 ) {
-    uint32_t px = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(pos.x * 16.0f))), 0u, 511u);
-    uint32_t py = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(pos.y * 16.0f))), 0u, 16383u);
-    uint32_t pz = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(pos.z * 16.0f))), 0u, 511u);
-    uint32_t d0 = px | (py << 9u) | (pz << 23u);
+    uint32_t px = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(pos.x * 16.0f))), 0u, 511u);          // 9 bits
+    uint32_t py = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(pos.y * 16.0f))), 0u, 16383u);        // 14 bits
+    uint32_t pz = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(pos.z * 16.0f))), 0u, 511u);          // 9 bits
+    uint32_t d0 = px | (py << 9u) | (pz << 23u);                                                                   // 32 bits (full)
 
-    uint32_t pu = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(u * 16.0f))), 0u, 31u);
-    uint32_t pv = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(v * 16.0f))), 0u, 31u);
-    uint32_t player = std::clamp(static_cast<uint32_t>(std::max(0.0f, layer)), 0u, 255u);
-    uint32_t pface = std::clamp(static_cast<uint32_t>(face), 0u, 7u);
-    uint32_t pao = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(ao))), 0u, 3u);
-    uint32_t psky = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(skyLight))), 0u, 15u);
-    uint32_t pblk = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(blockLight))), 0u, 15u);
-    uint32_t ptop = isTop ? 1u : 0u;
-
-    uint32_t d1 = pu | (pv << 5u) | (player << 10u) | (pface << 18u) |
-                  (pao << 21u) | (psky << 23u) | (pblk << 27u) | (ptop << 31u);
-
-    return {d0, d1};
+    uint32_t pu = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(u * 16.0f))), 0u, 31u);               // 5 bits
+    uint32_t pv = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(v * 16.0f))), 0u, 31u);               // 5 bits
+    uint32_t pface = std::clamp(static_cast<uint32_t>(face), 0u, 7u);                                              // 3 bits
+    uint32_t pao = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(ao))), 0u, 3u);                      // 2 bits
+    uint32_t psky = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(skyLight))), 0u, 15u);              // 4 bits
+    uint32_t pblk = std::clamp(static_cast<uint32_t>(std::max(0.0f, std::round(blockLight))), 0u, 15u);            // 4 bits
+    uint32_t ptop = isTop ? 1u : 0u;                                                                               // 1 bit
+    uint32_t d1 = pu | (pv << 5u) | (pface << 18u) | (pao << 21u) | (psky << 23u) | (pblk << 27u) | (ptop << 31u); // 24 bits used (8 bits free 10–17)
+    
+    uint32_t d2 = static_cast<uint32_t>(std::max(0.0f, layer));                                                    // 32 bits (full)
+    
+    return {d0, d1, d2};
 }
 
 void Chunk::addPlaneFace(std::vector<PackedVertex>& vertices, std::vector<unsigned int>& indices, int x, int y, int z, int planeIndex, const BlockDB::BlockInfo* blockInfo, unsigned int& offset, bool useLighting) {
     const Model* model = ModelDB::getModel(blockInfo->modelName);
     if (!model || planeIndex < 0 || planeIndex >= (int)model->planes.size()) return;
 
-    constexpr float atlasSize = 16.0f;
     const auto& plane = model->planes[planeIndex];
     if (plane.faces.empty()) return;
 
     const auto& faceData = plane.faces.begin()->second;
 
     size_t texIndex = planeIndex;
-    glm::vec2 atlasOffset = blockInfo->textureCoords[0];
-    if (!blockInfo->multiTextureCoords.empty()) {
-        if (texIndex < blockInfo->multiTextureCoords.size()) {
-            atlasOffset = blockInfo->multiTextureCoords[texIndex][0];
-        } else {
-            atlasOffset = blockInfo->textureCoords[0];
+    int texLayer = blockInfo->textureLayers[0];
+    if (!blockInfo->multiTextureLayers.empty()) {
+        if (texIndex < blockInfo->multiTextureLayers.size()) {
+            texLayer = blockInfo->multiTextureLayers[texIndex][0];
         }
     }
 
@@ -716,7 +712,7 @@ void Chunk::addPlaneFace(std::vector<PackedVertex>& vertices, std::vector<unsign
         pos += glm::vec3(x, y, z);
         float local_u = (i == 1 || i == 2) ? faceData.uvTo.x : faceData.uvFrom.x;
         float local_v = (i == 2 || i == 3) ? faceData.uvTo.y : faceData.uvFrom.y;
-        float layer = atlasOffset.y * 16.0f + atlasOffset.x;
+        float layer = static_cast<float>(texLayer);
         glm::vec2 light = useLighting ? getVoxelLight(x, y, z) : glm::vec2(15.0f, 0.0f);
         if (blockInfo->lightEmission > 0) {
             light.y = std::max(light.y, static_cast<float>(blockInfo->lightEmission));
@@ -734,7 +730,6 @@ void Chunk::addCuboidFace(std::vector<PackedVertex>& vertices, std::vector<unsig
 
     static const char* faceNames[6] = {"north", "south", "west", "east", "up", "down"};
     std::string faceName = faceNames[face];
-    constexpr float atlasSize = 16.0f;
 
     const auto& cuboid = model->cuboids[cuboidIndex];
     auto it = cuboid.faces.find(faceName);
@@ -784,12 +779,10 @@ void Chunk::addCuboidFace(std::vector<PackedVertex>& vertices, std::vector<unsig
     }
 
     size_t texIndex = model->planes.size() + cuboidIndex;
-    glm::vec2 atlasOffset = blockInfo->textureCoords[face];
-    if (!blockInfo->multiTextureCoords.empty()) {
-        if (texIndex < blockInfo->multiTextureCoords.size()) {
-            atlasOffset = blockInfo->multiTextureCoords[texIndex][face];
-        } else {
-            atlasOffset = blockInfo->textureCoords[face];
+    int texLayer = blockInfo->textureLayers[face];
+    if (!blockInfo->multiTextureLayers.empty()) {
+        if (texIndex < blockInfo->multiTextureLayers.size()) {
+            texLayer = blockInfo->multiTextureLayers[texIndex][face];
         }
     }
 
@@ -844,7 +837,7 @@ void Chunk::addCuboidFace(std::vector<PackedVertex>& vertices, std::vector<unsig
         glm::vec3 pos = faceVerts[i] + glm::vec3(x, y, z);
         float local_u = (i == 1 || i == 2) ? faceData.uvTo.x : faceData.uvFrom.x;
         float local_v = (i == 2 || i == 3) ? faceData.uvTo.y : faceData.uvFrom.y;
-        float layer = atlasOffset.y * 16.0f + atlasOffset.x;
+        float layer = static_cast<float>(texLayer);
 
         bool isTop = false;
         if (isLiquid) {
