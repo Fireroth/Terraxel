@@ -25,15 +25,27 @@ void WorldPresetsDB::init() {
         presetsDir = fs::current_path() / "worldPresets";
     }
 
-    if (!fs::exists(presetsDir) || !fs::is_directory(presetsDir)) {
+    std::vector<fs::path> files;
+    if (fs::exists(presetsDir) && fs::is_directory(presetsDir)) {
+        for (const auto& entry : fs::recursive_directory_iterator(presetsDir)) {
+            if (entry.is_regular_file() && entry.path().extension() == ".json") {
+                files.push_back(entry.path());
+            }
+        }
+    } else {
         LOG_ERROR("WorldPresetsDB: could not find 'worldPresets' directory at ", presetsDir.string());
-        return;
     }
 
-    std::vector<fs::path> files;
-    for (const auto& entry : fs::recursive_directory_iterator(presetsDir)) {
-        if (entry.is_regular_file() && entry.path().extension() == ".json") {
-            files.push_back(entry.path());
+    fs::path assetPacksDir = fs::current_path() / "assetPacks";
+    if (fs::exists(assetPacksDir) && fs::is_directory(assetPacksDir)) {
+        for (const auto& pack : fs::directory_iterator(assetPacksDir)) {
+            fs::path packPresetsDir = pack.path() / "worldPresets";
+            if (!fs::is_directory(packPresetsDir)) continue;
+            for (const auto& entry : fs::recursive_directory_iterator(packPresetsDir)) {
+                if (entry.is_regular_file() && entry.path().extension() == ".json") {
+                    files.push_back(entry.path());
+                }
+            }
         }
     }
     std::sort(files.begin(), files.end());

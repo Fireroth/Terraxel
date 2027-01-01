@@ -176,15 +176,30 @@ void BiomeDB::init() {
 
     if (!hasBiomesDir) {
         LOG_ERROR("BiomeDB::init: could not find 'biomes' directory at ", biomesDir.string());
-    } else {
-        std::vector<fs::path> files;
+    }
+
+    std::vector<fs::path> files;
+    if (hasBiomesDir) {
         for (auto& entry : fs::recursive_directory_iterator(biomesDir)) {
             if (entry.is_regular_file() && entry.path().extension() == ".json")
                 files.push_back(entry.path());
         }
-        std::sort(files.begin(), files.end());
+    }
 
-        for (auto& filePath : files) {
+    fs::path assetPacksDir = fs::current_path() / "assetPacks";
+    if (fs::exists(assetPacksDir) && fs::is_directory(assetPacksDir)) {
+        for (const auto& pack : fs::directory_iterator(assetPacksDir)) {
+            fs::path packBiomesDir = pack.path() / "biomes";
+            if (!fs::is_directory(packBiomesDir)) continue;
+            for (const auto& entry : fs::recursive_directory_iterator(packBiomesDir)) {
+                if (entry.is_regular_file() && entry.path().extension() == ".json")
+                    files.push_back(entry.path());
+            }
+        }
+    }
+    std::sort(files.begin(), files.end());
+
+    for (auto& filePath : files) {
             std::ifstream in(filePath);
             if (!in.is_open()) {
                 LOG_WARN("BiomeDB::init: failed to open ", filePath.string());
@@ -444,7 +459,6 @@ void BiomeDB::init() {
                 LOG_ERROR("BiomeDB: JSON parse error in ", filePath.string(), ": ", e.what());
                 continue;
             }
-        }
     }
 
     if (biomes.empty()) {

@@ -84,102 +84,125 @@ void InventoryDB::init() {
         invPath = fs::current_path() / "inventory.json";
     }
 
-    if (!fs::exists(invPath) || !fs::is_regular_file(invPath)) {
+    std::vector<fs::path> inventoryFiles;
+    if (fs::exists(invPath) && fs::is_regular_file(invPath)) {
+        inventoryFiles.push_back(invPath);
+    }
+
+    fs::path assetPacksDir = fs::current_path() / "assetPacks";
+    if (fs::exists(assetPacksDir) && fs::is_directory(assetPacksDir)) {
+        std::vector<fs::path> packFiles;
+        for (const auto& pack : fs::directory_iterator(assetPacksDir)) {
+            fs::path packInventory = pack.path() / "inventory.json";
+            if (fs::is_regular_file(packInventory))
+                packFiles.push_back(packInventory);
+        }
+        std::sort(packFiles.begin(), packFiles.end());
+        inventoryFiles.insert(inventoryFiles.end(), packFiles.begin(), packFiles.end());
+    }
+
+    if (inventoryFiles.empty()) {
         LOG_WARN("InventoryDB: could not find 'inventory.json' at ", invPath.string(), ", using fallback tabs");
         buildFallbackTabs();
         return;
     }
 
-    std::ifstream file(invPath);
-    if (!file.is_open()) {
-        LOG_ERROR("InventoryDB: failed to open ", invPath.string(), ", using fallback tabs");
+    for (const auto& filePath : inventoryFiles) {
+        std::ifstream file(filePath);
+        if (!file.is_open()) {
+            LOG_ERROR("InventoryDB: failed to open ", filePath.string());
+            continue;
+        }
+
+        try {
+            json j;
+            file >> j;
+
+            if (!j.contains("tabs") || !j["tabs"].is_array()) {
+                LOG_ERROR("InventoryDB: 'tabs' array missing in ", filePath.string());
+                continue;
+            }
+
+            for (const auto& tabJson : j["tabs"]) {
+                if (!tabJson.is_object()) continue;
+
+                InventoryTab tab;
+                tab.name = tabJson.value("name", std::string("Tab"));
+                tab.id = tabJson.value("id", toLowerString(tab.name));
+                tab.tabName = tabJson.value("tabName", tab.name);
+
+                std::string typeStr = toLowerString(tabJson.value("type", std::string("blocks")));
+                tab.isSearch = (typeStr == "search") || tabJson.value("search", false);
+                tab.isInternal = tabJson.value("internal", toLowerString(tab.tabName) == "internal");
+
+                std::string alignStr = toLowerString(tabJson.value("align", tab.isSearch ? std::string("right") : std::string("left")));
+                tab.alignRight = (alignStr == "right");
+
+                if (tabJson.contains("icon")) {
+                    tab.iconBlockId = resolveBlockRef(tabJson["icon"]);
+                    if (tab.iconBlockId == 0 && !tab.isSearch) {
+                        LOG_WARN("InventoryDB: Could not resolve icon for tab '", tab.name, "'");
+                    }
+                }
+
+                auto existingTab = std::find_if(tabs.begin(), tabs.end(), [&](const InventoryTab& existing) {
+                    return existing.id == tab.id;
+                });
+                if (existingTab != tabs.end()) {
+                    *existingTab = std::move(tab);
+                } else {
+                    tabs.push_back(std::move(tab));
+                }
+            }
+        } catch (const std::exception& e) {
+            LOG_ERROR("InventoryDB: JSON parse error in ", filePath.string(), ": ", e.what());
+        }
+    }
+
+    if (tabs.empty()) {
+        LOG_WARN("InventoryDB: No tabs defined in inventory files, using fallback tabs");
         buildFallbackTabs();
         return;
     }
 
-    try {
-        json j;
-        file >> j;
-
-        if (!j.contains("tabs") || !j["tabs"].is_array()) {
-            LOG_ERROR("InventoryDB: 'tabs' array missing in ", invPath.string(), ", using fallback tabs");
-            buildFallbackTabs();
-            return;
-        }
-
-        for (const auto& tabJson : j["tabs"]) {
-            if (!tabJson.is_object()) continue;
-
-            InventoryTab tab;
-            tab.name = tabJson.value("name", std::string("Tab"));
-            tab.id = tabJson.value("id", toLowerString(tab.name));
-            tab.tabName = tabJson.value("tabName", tab.name);
-
-            std::string typeStr = toLowerString(tabJson.value("type", std::string("blocks")));
-            tab.isSearch = (typeStr == "search") || tabJson.value("search", false);
-            tab.isInternal = tabJson.value("internal", toLowerString(tab.tabName) == "internal");
-
-            std::string alignStr = toLowerString(tabJson.value("align", tab.isSearch ? std::string("right") : std::string("left")));
-            tab.alignRight = (alignStr == "right");
-
-            if (tabJson.contains("icon")) {
-                tab.iconBlockId = resolveBlockRef(tabJson["icon"]);
-                if (tab.iconBlockId == 0 && !tab.isSearch) {
-                    LOG_WARN("InventoryDB: Could not resolve icon for tab '", tab.name, "'");
-                }
-            }
-
-            tabs.push_back(std::move(tab));
-        }
-
-        if (tabs.empty()) {
-            LOG_WARN("InventoryDB: No tabs defined in ", invPath.string(), ", using fallback tabs");
-            buildFallbackTabs();
-            return;
-        }
-
-        std::unordered_map<std::string, size_t> lookup;
-        for (size_t i = 0; i < tabs.size(); ++i) {
-            if (tabs[i].isSearch) continue;
-            lookup[toLowerString(tabs[i].tabName)] = i;
-            lookup[toLowerString(tabs[i].name)] = i;
-            lookup[toLowerString(tabs[i].id)] = i;
-        }
-
-        for (uint16_t id : BlockDB::getRegisteredBlockIDs()) {
-            if (id == 0) continue;
-            const auto* info = BlockDB::getBlockInfo(id);
-            if (!info) continue;
-
-            const std::string blockTab = info->tabName.empty() ? "Blocks" : info->tabName;
-            const std::string blockTabLower = toLowerString(blockTab);
-            auto it = lookup.find(blockTabLower);
-            if (it == lookup.end()) {
-                InventoryTab extraTab;
-                extraTab.id = blockTabLower;
-                extraTab.name = blockTab;
-                extraTab.tabName = blockTab;
-                extraTab.iconBlockId = id;
-                extraTab.isInternal = (blockTabLower == "internal");
-                size_t newIdx = tabs.size();
-                tabs.push_back(std::move(extraTab));
-                lookup[blockTabLower] = newIdx;
-                it = lookup.find(blockTabLower);
-            }
-            tabs[it->second].blocks.push_back(id);
-        }
-
-        for (auto& tab : tabs) {
-            if (tab.iconBlockId == 0 && !tab.isSearch && !tab.blocks.empty()) {
-                tab.iconBlockId = tab.blocks[0];
-            }
-        }
-
-        LOG_INFO("InventoryDB: Loaded ", tabs.size(), " tabs from ", invPath.string());
-    } catch (const std::exception& e) {
-        LOG_ERROR("InventoryDB: JSON parse error in ", invPath.string(), ": ", e.what());
-        buildFallbackTabs();
+    std::unordered_map<std::string, size_t> lookup;
+    for (size_t i = 0; i < tabs.size(); ++i) {
+        if (tabs[i].isSearch) continue;
+        lookup[toLowerString(tabs[i].tabName)] = i;
+        lookup[toLowerString(tabs[i].name)] = i;
+        lookup[toLowerString(tabs[i].id)] = i;
     }
+
+    for (uint16_t id : BlockDB::getRegisteredBlockIDs()) {
+        if (id == 0) continue;
+        const auto* info = BlockDB::getBlockInfo(id);
+        if (!info) continue;
+
+        const std::string blockTab = info->tabName.empty() ? "Blocks" : info->tabName;
+        const std::string blockTabLower = toLowerString(blockTab);
+        auto it = lookup.find(blockTabLower);
+        if (it == lookup.end()) {
+            InventoryTab extraTab;
+            extraTab.id = blockTabLower;
+            extraTab.name = blockTab;
+            extraTab.tabName = blockTab;
+            extraTab.iconBlockId = id;
+            extraTab.isInternal = (blockTabLower == "internal");
+            size_t newIdx = tabs.size();
+            tabs.push_back(std::move(extraTab));
+            lookup[blockTabLower] = newIdx;
+            it = lookup.find(blockTabLower);
+        }
+        tabs[it->second].blocks.push_back(id);
+    }
+
+    for (auto& tab : tabs) {
+        if (tab.iconBlockId == 0 && !tab.isSearch && !tab.blocks.empty()) {
+            tab.iconBlockId = tab.blocks[0];
+        }
+    }
+
+    LOG_INFO("InventoryDB: Loaded ", tabs.size(), " tabs from ", inventoryFiles.size(), " inventory files");
 }
 
 const std::vector<InventoryTab>& InventoryDB::getTabs() {

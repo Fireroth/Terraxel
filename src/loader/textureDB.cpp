@@ -142,6 +142,25 @@ void TextureDB::init() {
         }
     }
 
+    fs::path assetPacksDir = fs::current_path() / "assetPacks";
+    if (fs::exists(assetPacksDir) && fs::is_directory(assetPacksDir)) {
+        for (const auto& pack : fs::directory_iterator(assetPacksDir)) {
+            fs::path packTexturesDir = pack.path() / "textures";
+            if (!fs::is_directory(packTexturesDir)) continue;
+            for (const auto& entry : fs::recursive_directory_iterator(packTexturesDir)) {
+                if (!entry.is_regular_file()) continue;
+                std::string ext = entry.path().extension().string();
+                std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) {
+                    return static_cast<char>(std::tolower(c));
+                });
+                if (ext != ".png") continue;
+
+                std::string rel = fs::relative(entry.path(), packTexturesDir).generic_string();
+                files.emplace_back(entry.path(), normalizeTextureName(rel));
+            }
+        }
+    }
+
     std::sort(files.begin(), files.end(), [](const auto& a, const auto& b) {
         return a.second < b.second;
     });

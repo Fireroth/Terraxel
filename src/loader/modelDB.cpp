@@ -1,4 +1,5 @@
 #include "modelDB.hpp"
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <cstdio>
@@ -15,17 +16,30 @@ void ModelDB::init() {
     models.clear();
 
     fs::path modelsDir = fs::current_path() / "assets/models";
-    if (!fs::exists(modelsDir) || !fs::is_directory(modelsDir)) {
+    std::vector<fs::path> files;
+    if (fs::exists(modelsDir) && fs::is_directory(modelsDir)) {
+        for (const auto& entry : fs::recursive_directory_iterator(modelsDir)) {
+            if (entry.is_regular_file() && entry.path().extension() == ".json")
+                files.push_back(entry.path());
+        }
+    } else {
         LOG_ERROR("ModelDB: could not find 'models' directory at ", modelsDir);
-        return;
     }
 
-    for (const auto& entry : fs::recursive_directory_iterator(modelsDir)) {
-        if (!entry.is_regular_file())
-            continue;
-        auto path = entry.path();
-        if (path.extension() != ".json")
-            continue;
+    fs::path assetPacksDir = fs::current_path() / "assetPacks";
+    if (fs::exists(assetPacksDir) && fs::is_directory(assetPacksDir)) {
+        for (const auto& pack : fs::directory_iterator(assetPacksDir)) {
+            fs::path packModelsDir = pack.path() / "models";
+            if (!fs::is_directory(packModelsDir)) continue;
+            for (const auto& entry : fs::recursive_directory_iterator(packModelsDir)) {
+                if (entry.is_regular_file() && entry.path().extension() == ".json")
+                    files.push_back(entry.path());
+            }
+        }
+    }
+    std::sort(files.begin(), files.end());
+
+    for (const auto& path : files) {
 
         std::ifstream file(path);
         if (!file) {

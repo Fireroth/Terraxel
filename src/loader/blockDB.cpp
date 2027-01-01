@@ -21,6 +21,27 @@ void BlockDB::init() {
         LOG_ERROR("BlockDB: could not find 'blocks' directory at ", blocksDir);
     }
 
+    std::vector<fs::path> blockFiles;
+    if (hasBlocksDir) {
+        for (const auto& entry : fs::recursive_directory_iterator(blocksDir)) {
+            if (entry.is_regular_file() && entry.path().extension() == ".json")
+                blockFiles.push_back(entry.path());
+        }
+    }
+
+    fs::path assetPacksDir = fs::current_path() / "assetPacks";
+    if (fs::exists(assetPacksDir) && fs::is_directory(assetPacksDir)) {
+        for (const auto& pack : fs::directory_iterator(assetPacksDir)) {
+            fs::path packBlocksDir = pack.path() / "blocks";
+            if (!fs::is_directory(packBlocksDir)) continue;
+            for (const auto& entry : fs::recursive_directory_iterator(packBlocksDir)) {
+                if (entry.is_regular_file() && entry.path().extension() == ".json")
+                    blockFiles.push_back(entry.path());
+            }
+        }
+    }
+    std::sort(blockFiles.begin(), blockFiles.end());
+
     // Temp entries to pick fast/slow variant
     struct TempEntry {
         std::string baseName;
@@ -31,14 +52,10 @@ void BlockDB::init() {
 
     std::vector<TempEntry> tempEntries;
 
-    if (hasBlocksDir) {
-        for (auto &entry : fs::recursive_directory_iterator(blocksDir)) {
-            if (!entry.is_regular_file() || entry.path().extension() != ".json")
-                continue;
-
-            std::ifstream in(entry.path());
+    for (const auto& filePath : blockFiles) {
+        std::ifstream in(filePath);
         if (!in.is_open()) {
-            LOG_ERROR("BlockDB: failed to open ", entry.path());
+            LOG_ERROR("BlockDB: failed to open ", filePath);
             continue;
         }
 
@@ -128,13 +145,12 @@ void BlockDB::init() {
                 blocksLoaded++;
             }
 
-            LOG_INFO("BlockDB: found ", blocksLoaded, " blocks in ", entry.path().filename().string());
+            LOG_INFO("BlockDB: found ", blocksLoaded, " blocks in ", filePath.filename().string());
 
         } catch (std::exception &e) {
-            LOG_ERROR("BlockDB: JSON parse error in ", entry.path(), ": ", e.what());
+            LOG_ERROR("BlockDB: JSON parse error in ", filePath, ": ", e.what());
             continue;
         }
-    }
     }
 
     bool fasterModels = (getOptionInt("faster_models") != 0);

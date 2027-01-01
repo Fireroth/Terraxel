@@ -18,16 +18,26 @@ void StructureDB::init() {
 
     namespace fs = std::filesystem;
     fs::path structuresDir = fs::current_path() / "assets/structures";
-
-    if (!fs::exists(structuresDir) || !fs::is_directory(structuresDir)) {
+    std::vector<fs::path> files;
+    if (fs::exists(structuresDir) && fs::is_directory(structuresDir)) {
+        for (auto& entry : fs::recursive_directory_iterator(structuresDir)) {
+            if (entry.is_regular_file() && entry.path().extension() == ".json")
+                files.push_back(entry.path());
+        }
+    } else {
         LOG_ERROR("StructureDB: could not find 'structures' directory at ", structuresDir.string());
-        return;
     }
 
-    std::vector<fs::path> files;
-    for (auto& entry : fs::recursive_directory_iterator(structuresDir)) {
-        if (entry.is_regular_file() && entry.path().extension() == ".json")
-            files.push_back(entry.path());
+    fs::path assetPacksDir = fs::current_path() / "assetPacks";
+    if (fs::exists(assetPacksDir) && fs::is_directory(assetPacksDir)) {
+        for (const auto& pack : fs::directory_iterator(assetPacksDir)) {
+            fs::path packStructuresDir = pack.path() / "structures";
+            if (!fs::is_directory(packStructuresDir)) continue;
+            for (const auto& entry : fs::recursive_directory_iterator(packStructuresDir)) {
+                if (entry.is_regular_file() && entry.path().extension() == ".json")
+                    files.push_back(entry.path());
+            }
+        }
     }
     std::sort(files.begin(), files.end());
 

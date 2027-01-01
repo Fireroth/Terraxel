@@ -115,7 +115,6 @@
         "renderFacesInBetween": false,
         "tabName": "Liquids",
         "lightEmission": 15,
-        "lightColor": [1.0, 0.65, 0.30],
         "particles": {
             "splash": "lava_splash",
             "swim": "lava_spark",
@@ -1648,7 +1647,6 @@
         "renderFacesInBetween": false,
         "tabName": "Blocks",
         "lightEmission": 15,
-        "lightColor": [1.0, 0.80, 0.55],
         "particles": {
             "ambient": ["torch_flame", "torch_smoke"],
             "break": "block_break_small"
